@@ -2,6 +2,7 @@ import express from "express";
 import generateRouter from "../src/routes/unified-api.route.js";
 import { errorHandler } from "../src/middleware/errorHandler.middleware.js";
 export const app = express();
+DeviceMotionEvent;
 app.use(express.json());
 app.get("/api/health", (_req, res) => {
   res.json({
