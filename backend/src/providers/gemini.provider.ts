@@ -2,10 +2,14 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import type { AIProvider } from "../providers/provider.interface.js";
 import type { GenerateRequest, GenerateResponse } from "../types/generate.js";
 import { AppError } from "../errors/appError.js";
+import { ErrorCode } from "../errors/error-codes.js";
+
 const DEFAULT_MODEL = "gemini-3.6-flash";
+
 export class GeminiProvider implements AIProvider {
   private readonly genAI?: GoogleGenerativeAI;
   private readonly model: string;
+
   constructor() {
     const apiKey = process.env.GEMINI_API_KEY;
     if (apiKey) {
@@ -13,14 +17,17 @@ export class GeminiProvider implements AIProvider {
     }
     this.model = process.env.GEMINI_MODEL ?? DEFAULT_MODEL;
   }
+
   async generate(request: GenerateRequest): Promise<GenerateResponse> {
     if (!this.genAI) {
       throw new AppError(
+        "Provider API key is not configured",
+        502,
+        ErrorCode.PROVIDER_AUTH_FAILED,
         "Gemini API key is not configured. Set GEMINI_API_KEY in the environment.",
-        500,
-        "GEMINI_API_KEY_NOT_CONFIGURED",
       );
     }
+
     try {
       const model = this.genAI.getGenerativeModel({ model: this.model });
       const result = await model.generateContent(request.prompt);
@@ -31,10 +38,20 @@ export class GeminiProvider implements AIProvider {
       };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+      const detail = `Gemini generation failed: ${message}`;
+      if (/401|403|api key|unauthorized|permission|denied/i.test(message)) {
+        throw new AppError(
+          "Provider authentication failed",
+          502,
+          ErrorCode.PROVIDER_AUTH_FAILED,
+          detail,
+        );
+      }
       throw new AppError(
-        `Gemini generation failed: ${message}`,
+        "Failed to generate response",
         502,
-        "GEMINI_GENERATION_FAILED",
+        ErrorCode.PROVIDER_GENERATION_FAILED,
+        detail,
       );
     }
   }

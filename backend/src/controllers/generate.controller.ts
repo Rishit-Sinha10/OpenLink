@@ -1,19 +1,28 @@
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { generateSchema } from "../schema/generate.schema.js";
 import { generate } from "../services/generate.services.js";
-export const generateController = async (req: Request, res: Response) => {
+import { ErrorCode } from "../errors/error-codes.js";
+import { logger } from "../utils/logger.js";
+
+export const generateController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   const result = generateSchema.safeParse(req.body);
   if (!result.success) {
+    logger.error("validation_failed", { detail: result.error.issues });
     return res.status(400).json({
-      error: "Invalid request",
-      details: result.error.issues,
+      error: {
+        code: ErrorCode.INVALID_REQUEST,
+        message: "Invalid request",
+      },
     });
   }
-  const response = await generate({
-    prompt: result.data.prompt,
-    ...(result.data.provider !== undefined
-      ? { provider: result.data.provider }
-      : {}),
-  });
-  res.json(response);
+  try {
+    const response = await generate(result.data);
+    res.json(response);
+  } catch (err) {
+    next(err);
+  }
 };

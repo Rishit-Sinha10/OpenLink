@@ -1,6 +1,8 @@
 import type { AIProvider } from "../providers/provider.interface.js";
 import type { GenerateRequest, GenerateResponse } from "../types/generate.js";
 import { AppError } from "../errors/appError.js";
+import { ErrorCode } from "../errors/error-codes.js";
+
 const DEFAULT_MODEL = "sarvam-105b";
 const DEFAULT_BASE_URL = "https://api.sarvam.ai/v1/chat/completions";
 
@@ -24,9 +26,10 @@ export class SarvamProvider implements AIProvider {
   async generate(request: GenerateRequest): Promise<GenerateResponse> {
     if (!this.apiKey) {
       throw new AppError(
+        "Provider API key is not configured",
+        502,
+        ErrorCode.PROVIDER_AUTH_FAILED,
         "Sarvam API key is not configured. Set SARVAM_API_KEY in the environment.",
-        500,
-        "SARVAM_API_KEY_NOT_CONFIGURED",
       );
     }
 
@@ -49,13 +52,35 @@ export class SarvamProvider implements AIProvider {
       const payload = (await response.json()) as SarvamResponse & {
         error?: { message?: string };
       };
+
       if (!response.ok) {
-        throw new Error(payload.error?.message || `HTTP ${response.status}`);
+        const detail = `Sarvam HTTP ${response.status}: ${
+          payload.error?.message ?? "Provider returned an error"
+        }`;
+        if (response.status === 401 || response.status === 403) {
+          throw new AppError(
+            "Provider authentication failed",
+            502,
+            ErrorCode.PROVIDER_AUTH_FAILED,
+            detail,
+          );
+        }
+        throw new AppError(
+          "Failed to generate response",
+          502,
+          ErrorCode.PROVIDER_GENERATION_FAILED,
+          detail,
+        );
       }
 
       const content = payload.choices?.[0]?.message?.content;
       if (!content) {
-        throw new Error("Sarvam returned an empty response");
+        throw new AppError(
+          "Failed to generate response",
+          502,
+          ErrorCode.PROVIDER_GENERATION_FAILED,
+          "Sarvam returned an empty response",
+        );
       }
 
       return {
@@ -64,11 +89,15 @@ export class SarvamProvider implements AIProvider {
         content,
       };
     } catch (error) {
+      if (error instanceof AppError) {
+        throw error;
+      }
       const message = error instanceof Error ? error.message : String(error);
       throw new AppError(
-        `Sarvam generation failed: ${message}`,
+        "Failed to generate response",
         502,
-        "SARVAM_GENERATION_FAILED",
+        ErrorCode.PROVIDER_GENERATION_FAILED,
+        `Sarvam generation failed: ${message}`,
       );
     }
   }

@@ -1,6 +1,6 @@
 import express from "express";
-import generateRouter from "../src/routes/unified-api.route.js";
-import { errorHandler } from "../src/middleware/errorHandler.middleware.js";
+import generateRouter from "./routes/unified-api.route.js";
+import { errorHandler } from "./middleware/errorHandler.middleware.js";
 export const app = express();
 app.use(express.json());
 app.get("/api/health", (_req, res) => {
