@@ -9,9 +9,9 @@ export class ProviderRegistry {
     const provider = this.providers.get(name);
     if (!provider) {
       throw new AppError(
-        `Provider "${name}" is not registered`,
+        `Provider '${name}' is not supported`,
         404,
-        "PROVIDER_NOT_FOUND",
+        "PROVIDER_NOT_SUPPORTED",
       );
     }
     return provider;

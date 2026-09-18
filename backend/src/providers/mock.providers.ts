@@ -4,6 +4,7 @@ export class MockProvider implements AIProvider {
   async generate(request: GenerateRequest): Promise<GenerateResponse> {
     return {
       provider: "mock",
+      model: "mock",
       content: `Mock response for: ${request.prompt}`,
     };
   }
