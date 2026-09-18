@@ -1,0 +1,1 @@
+{"version":3,"file":"mock.providers.js","sourceRoot":"","sources":["../../src/providers/mock.providers.ts"],"names":[],"mappings":"AAEA,MAAM,OAAO,YAAY;IACvB,KAAK,CAAC,QAAQ,CAAC,OAAwB;QACrC,OAAO;YACL,QAAQ,EAAE,MAAM;YAChB,OAAO,EAAE,sBAAsB,OAAO,CAAC,MAAM,EAAE;SAChD,CAAC;IACJ,CAAC;CACF"}
