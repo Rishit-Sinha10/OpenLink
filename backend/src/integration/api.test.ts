@@ -134,4 +134,124 @@ describe("POST /api/v1/generate", () => {
       },
     });
   });
+
+  it("returns INVALID_REQUEST when the provider is missing", async () => {
+    const response = await post({ prompt: "Hello" });
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({
+      error: { code: "INVALID_REQUEST", message: "Invalid request" },
+    });
+  });
+
+  it("returns INVALID_REQUEST for an empty prompt", async () => {
+    const response = await post({ prompt: "", provider: "gemini" });
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({
+      error: { code: "INVALID_REQUEST", message: "Invalid request" },
+    });
+  });
+
+  it("returns INVALID_REQUEST for a whitespace-only prompt", async () => {
+    const response = await post({ prompt: "   ", provider: "gemini" });
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({
+      error: { code: "INVALID_REQUEST", message: "Invalid request" },
+    });
+  });
+
+  it("returns PROVIDER_GENERATION_FAILED when the provider returns an error", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: false,
+        status: 503,
+        json: async () => ({ error: { message: "Service unavailable" } }),
+      })),
+    );
+
+    const response = await post({ prompt: "Hello", provider: "sarvam" });
+    expect(response.status).toBe(502);
+    await expect(response.json()).resolves.toEqual({
+      error: {
+        code: "PROVIDER_GENERATION_FAILED",
+        message: "Failed to generate response",
+      },
+    });
+  });
+
+  it("returns PROVIDER_AUTH_FAILED when the provider rejects the credentials", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: false,
+        status: 401,
+        json: async () => ({ error: { message: "Unauthorized" } }),
+      })),
+    );
+
+    const response = await post({ prompt: "Hello", provider: "sarvam" });
+    expect(response.status).toBe(502);
+    await expect(response.json()).resolves.toEqual({
+      error: {
+        code: "PROVIDER_AUTH_FAILED",
+        message: "Provider authentication failed",
+      },
+    });
+  });
+
+  it("returns PROVIDER_TIMEOUT when the provider does not respond in time", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+
+    const previousTimeout = process.env.PROVIDER_TIMEOUT_MS;
+    process.env.PROVIDER_TIMEOUT_MS = "25";
+    try {
+      const response = await post({ prompt: "Hello", provider: "sarvam" });
+      expect(response.status).toBe(504);
+      await expect(response.json()).resolves.toEqual({
+        error: {
+          code: "PROVIDER_TIMEOUT",
+          message: "Provider request timed out",
+        },
+      });
+    } finally {
+      if (previousTimeout === undefined) {
+        delete process.env.PROVIDER_TIMEOUT_MS;
+      } else {
+        process.env.PROVIDER_TIMEOUT_MS = previousTimeout;
+      }
+    }
+  });
+
+  it("keeps serving requests after a provider failure", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 500,
+        json: async () => ({ error: { message: "Boom" } }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ choices: [{ message: { content: "Recovered" } }] }),
+      });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const failed = await post({ prompt: "Hello", provider: "sarvam" });
+    expect(failed.status).toBe(502);
+    await expect(failed.json()).resolves.toEqual({
+      error: {
+        code: "PROVIDER_GENERATION_FAILED",
+        message: "Failed to generate response",
+      },
+    });
+
+    const recovered = await post({ prompt: "Hello", provider: "sarvam" });
+    expect(recovered.status).toBe(200);
+    await expect(recovered.json()).resolves.toEqual({
+      provider: "sarvam",
+      model: "sarvam-105b",
+      content: "Recovered",
+    });
+  });
 });
