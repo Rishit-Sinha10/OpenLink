@@ -4,5 +4,6 @@ export interface GenerateRequest {
 }
 export interface GenerateResponse {
   provider: string;
+  model: string;
   content: string;
 }

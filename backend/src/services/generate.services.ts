@@ -1,6 +1,7 @@
-import { MockProvider } from "../providers/mock.providers.js";
+import { providerRegistry } from "../providers/index.js";
 import type { GenerateRequest } from "../types/generate.js";
-const provider = new MockProvider();
 export const generate = async (request: GenerateRequest) => {
+  const providerName = request.provider || "mock";
+  const provider = providerRegistry.get(providerName);
   return provider.generate(request);
 };
