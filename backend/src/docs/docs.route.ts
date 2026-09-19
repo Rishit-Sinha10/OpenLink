@@ -1,8 +1,6 @@
 import express from "express";
 import { openApiSpec } from "./openapi.js";
-
 const SWAGGER_UI_VERSION = "5.33.0";
-
 const swaggerHtml = `<!DOCTYPE html>
 <html lang="en">
   <head>
@@ -29,13 +27,10 @@ const swaggerHtml = `<!DOCTYPE html>
     </script>
   </body>
 </html>`;
-
 export const docsRouter = express.Router();
-
 docsRouter.get("/docs", (_req, res) => {
   res.type("html").send(swaggerHtml);
 });
-
 docsRouter.get("/docs.json", (_req, res) => {
   res.json(openApiSpec);
 });

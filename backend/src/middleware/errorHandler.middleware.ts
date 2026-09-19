@@ -1,7 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { AppError } from "../errors/appError.js";
 import { ErrorCode } from "../errors/error-codes.js";
-
 export const errorHandler = (
   err: Error,
   _req: Request,

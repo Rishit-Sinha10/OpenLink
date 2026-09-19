@@ -75,7 +75,6 @@ describe("generate service", () => {
         );
       },
     });
-
     await expect(
       generate({ prompt: "hi", provider: "gemini" }, registry),
     ).rejects.toMatchObject({
@@ -83,14 +82,12 @@ describe("generate service", () => {
       statusCode: 504,
     });
   });
-
   it("throws PROVIDER_TIMEOUT when the provider does not respond in time", async () => {
     process.env.PROVIDER_TIMEOUT_MS = "50";
     const registry = new ProviderRegistry();
     registry.register("gemini", {
       generate: () => new Promise<GenerateResponse>(() => {}),
     });
-
     await expect(
       generate({ prompt: "hi", provider: "gemini" }, registry),
     ).rejects.toMatchObject({
