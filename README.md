@@ -1,3 +1,4 @@
+
 # OpenLink
 
 OpenLink is a full-stack application with a Next.js frontend and an Express-based backend that generates text via AI providers. It is for developers building on or extending the API.
@@ -48,7 +49,6 @@ cd frontend
 bun install
 bun run dev
 ```
-
 ## Configuration
 
 The backend reads the following environment variables:
@@ -77,12 +77,12 @@ Send a `POST` request to `/api/v1/generate` with a JSON body containing `prompt`
 
 ```json
 {
-@@ -22,4 +82,127 @@ Example request:
+  "prompt": "What is the capital of France?",
+  "provider": "gemini"
 }
 ```
 
 Supported providers are `gemini` and `sarvam`. The response is a normalized object with `provider`, `model`, and `content`.
-
 ## API Reference
 
 ### Endpoints
