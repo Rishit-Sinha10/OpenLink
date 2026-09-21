@@ -1,305 +1,174 @@
 "use client";
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Home, User, Settings, Bell, Grid } from "lucide-react";
-const AnimatedMenuToggle = ({
-  toggle,
-  isOpen,
-}: {
-  toggle: () => void;
-  isOpen: boolean;
-}) => (
-  <button
-    onClick={toggle}
-    aria-label="Toggle menu"
-    className="focus:outline-none z-999"
-  >
-    <motion.div animate={{ y: isOpen ? 13 : 0 }} transition={{ duration: 0.3 }}>
-      <motion.svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        initial="closed"
-        animate={isOpen ? "open" : "closed"}
-        transition={{ duration: 0.3 }}
-        className="text-black"
-      >
-        <motion.path
-          fill="transparent"
-          strokeWidth="3"
-          stroke="currentColor"
-          strokeLinecap="round"
-          variants={{
-            closed: { d: "M 2 2.5 L 22 2.5" },
-            open: { d: "M 3 16.5 L 17 2.5" },
-          }}
-        />
-        <motion.path
-          fill="transparent"
-          strokeWidth="3"
-          stroke="currentColor"
-          strokeLinecap="round"
-          variants={{
-            closed: { d: "M 2 12 L 22 12", opacity: 1 },
-            open: { opacity: 0 },
-          }}
-          transition={{ duration: 0.2 }}
-        />
-        <motion.path
-          fill="transparent"
-          strokeWidth="3"
-          stroke="currentColor"
-          strokeLinecap="round"
-          variants={{
-            closed: { d: "M 2 21.5 L 22 21.5" },
-            open: { d: "M 3 2.5 L 17 16.5" },
-          }}
-        />
-      </motion.svg>
-    </motion.div>
-  </button>
-);
-const CollapsibleSection = ({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) => {
-  const [open, setOpen] = useState(false);
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import { X } from "lucide-react";
+import { FOOTER_LINKS, NAV_SECTIONS } from "./nav";
+
+function isActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(href + "/");
+}
+
+function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+  const pathname = usePathname();
+
   return (
-    <div className="mb-4">
-      <button
-        className="w-full flex items-center justify-between py-2 px-4 rounded-xl hover:bg-gray-100"
-        onClick={() => setOpen(!open)}
-      >
-        <span className="font-semibold">{title}</span>
-        {open ? <XIcon /> : <MenuIcon />}
-      </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="overflow-hidden"
+    <div className="flex h-full flex-col">
+      <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
+        <Link
+          href="/"
+          onClick={onNavigate}
+          className="flex items-center gap-2.5"
+          aria-label="OpenLink — Overview"
+        >
+          <span className="flex h-5 w-5 items-center justify-center rounded bg-foreground">
+            <span className="font-mono text-[9px] font-semibold tracking-tight text-background">
+              OL
+            </span>
+          </span>
+          <span className="font-mono text-[13px] font-semibold tracking-[0.22em]">
+            OPENLINK
+          </span>
+          <span className="h-1.5 w-1.5 rounded-full bg-ok" aria-hidden />
+        </Link>
+        {onNavigate && (
+          <button
+            onClick={onNavigate}
+            className="rounded p-1 text-subtle hover:bg-neutral-100 hover:text-foreground"
+            aria-label="Close menu"
           >
-            <div className="p-2">{children}</div>
-          </motion.div>
+            <X className="h-4 w-4" />
+          </button>
         )}
-      </AnimatePresence>
-    </div>
-  );
-};
+      </div>
 
-const MenuIcon = () => (
-  <motion.svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-  >
-    <motion.line x1="3" y1="12" x2="21" y2="12" />
-  </motion.svg>
-);
-
-const XIcon = () => (
-  <motion.svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-  >
-    <motion.line x1="18" y1="6" x2="6" y2="18" />
-    <motion.line x1="6" y1="6" x2="18" y2="18" />
-  </motion.svg>
-);
-
-const Sidebar = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const mobileSidebarVariants = {
-    hidden: { x: "-100%" },
-    visible: { x: 0 },
-  };
-  const toggleSidebar = () => setIsOpen(!isOpen);
-  return (
-    <>
-      <div className="flex h-screen">
-        {/* Mobile Sidebar */}
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              initial="hidden"
-              animate="visible"
-              exit="hidden"
-              variants={mobileSidebarVariants}
-              transition={{ duration: 0.3 }}
-              className="md:hidden fixed inset-0 z-50 bg-white text-black"
-            >
-              <div className="flex flex-col h-full">
-                {/* Profile Section */}
-                <div className="p-4 border-b border-gray-200">
-                  <div className="flex items-center space-x-3">
-                    <div>
-                      <p className="font-semibold">OpenLink</p>
-                    </div>
-                  </div>
-                </div>
-                {/* Navigation Section */}
-                <nav className="flex-1 p-4 overflow-y-auto">
-                  <ul>
-                    <li className="mb-2">
-                      <button className="flex gap-2 font-medium text-sm items-center w-full py-2 px-4 rounded-xl hover:bg-gray-100">
-                        <Home className="h-5 w-5" />
-                        Overview
-                      </button>
-                    </li>
-                    <li className="mb-2">
-                      <button className="flex gap-2 font-medium text-sm items-center w-full py-2 px-4 rounded-xl hover:bg-gray-100">
-                        <Bell className="h-5 w-5" />
-                        Playground
-                      </button>
-                    </li>
-                    <li className="mb-2">
-                      <button className="flex gap-2 font-medium text-sm items-center w-full py-2 px-4 rounded-xl hover:bg-gray-100">
-                        <Settings className="h-5 w-5" />
-                        Providers
-                      </button>
-                    </li>
-                  </ul>
-                  {/* Toggleable Sections */}
-                  <div className="mt-4">
-                    <CollapsibleSection title="Extra Options">
-                      <ul>
-                        <li>
-                          <button className="w-full font-medium text-sm text-left p-2 rounded-xl hover:bg-gray-100">
-                            Subscriptions
-                          </button>
-                        </li>
-                        <li>
-                          <button className="w-full font-medium text-sm text-left p-2 rounded-xl hover:bg-gray-100">
-                            Appearance
-                          </button>
-                        </li>
-                      </ul>
-                    </CollapsibleSection>
-                    <CollapsibleSection title="More Info">
-                      <p className="text-sm text-gray-500">
-                        Additional details and settings can be found here.
-                      </p>
-                    </CollapsibleSection>
-                  </div>
-                </nav>
-                {/* Footer / Action Button */}
-                <div className="p-4 border-t border-gray-200">
-                  <button className="w-full font-medium text-sm p-2 text-center bg-blue-100 rounded-xl hover:bg-blue-200">
-                    View profile
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Desktop Sidebar */}
-        <div className="hidden md:flex flex-col fixed top-0 left-0 h-full w-64 bg-white text-black shadow">
-          {/* Profile Section */}
-          <div className="p-4 border-b border-gray-200">
-            <div className="flex items-center space-x-3">
-              <div>
-                <p className="font-semibold">OpenLink</p>
-              </div>
-            </div>
-          </div>
-          {/* Navigation Section */}
-          <nav className="flex-1 p-4 overflow-y-auto">
-            <ul>
-              <li className="mb-2">
-                <button className="flex gap-2 font-medium text-sm items-center w-full py-2 px-4 rounded-xl hover:bg-gray-100">
-                  <Home className="h-5 w-5" />
-                  Overview
-                </button>
-              </li>
-              <li className="mb-2">
-                <button className="flex gap-2 font-medium text-sm items-center w-full py-2 px-4 rounded-xl hover:bg-gray-100">
-                  <Bell className="h-5 w-5" />
-                  Playground
-                </button>
-              </li>
-              <li className="mb-2">
-                <button className="flex gap-2 font-medium text-sm items-center w-full py-2 px-4 rounded-xl hover:bg-gray-100">
-                  <Settings className="h-5 w-5" />
-                  Providers
-                </button>
-              </li>
-              <li className="mb-2">
-                <button className="flex gap-2 font-medium text-sm items-center w-full py-2 px-4 rounded-xl hover:bg-gray-100">
-                  <Grid className="h-5 w-5" />
-                  Requests
-                </button>
-              </li>
-              <li className="mb-2">
-                <button className="flex gap-2 font-medium text-sm items-center w-full py-2 px-4 rounded-xl hover:bg-gray-100">
-                  <Grid className="h-5 w-5" />
-                  Logs
-                </button>
-              </li>
-              <li className="mb-2">
-                <button className="flex gap-2 font-medium text-sm items-center w-full py-2 px-4 rounded-xl hover:bg-gray-100">
-                  <Grid className="h-5 w-5" />
-                  Settings
-                </button>
-              </li>
-            </ul>
-            {/* Toggleable Sections */}
-            <div className="mt-4">
-              <CollapsibleSection title="Extra Options">
-                <ul>
-                  <li>
-                    <button className="w-full font-medium text-sm text-left p-2 rounded-xl hover:bg-gray-100">
-                      Subscriptions
-                    </button>
-                  </li>
-                  <li>
-                    <button className="w-full font-medium text-sm text-left p-2 rounded-xl hover:bg-gray-100">
-                      Appearance
-                    </button>
-                  </li>
-                </ul>
-              </CollapsibleSection>
-              <CollapsibleSection title="More Info">
-                <p className="text-sm text-gray-500">
-                  Additional details and settings can be found here.
+      <nav className="flex-1 overflow-y-auto px-3 py-4">
+        <ul className="space-y-6">
+          {NAV_SECTIONS.map((section) => (
+            <li key={section.label ?? "top"}>
+              {section.label && (
+                <p className="mb-1.5 px-2 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-faint">
+                  {section.label}
                 </p>
-              </CollapsibleSection>
-            </div>
-          </nav>
-          {/* Footer / Action Button */}
-          <div className="p-4 border-t border-gray-200">
-            <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center">
-              <User className="h-6 w-6" />
-            </div>
-            <p>Ramesh1234@gmail.com</p>
-            <button className="w-full font-medium text-sm p-2 text-center bg-black-100 rounded-xl hover:bg-black-200">
-              Logout
-            </button>
-          </div>
+              )}
+              <ul className="space-y-0.5">
+                {section.items.map((item) => {
+                  const active = isActive(pathname, item.href);
+                  const Icon = item.icon;
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        onClick={onNavigate}
+                        className={`flex items-center gap-2.5 rounded px-2 py-1.5 text-[13px] transition-colors ${
+                          active
+                            ? "bg-foreground font-medium text-background"
+                            : "font-normal text-muted hover:bg-neutral-100 hover:text-foreground"
+                        }`}
+                        aria-current={active ? "page" : undefined}
+                      >
+                        <Icon className="h-[15px] w-[15px] shrink-0" strokeWidth={1.75} />
+                        <span className="truncate">{item.label}</span>
+                        {item.badge && (
+                          <span
+                            className={`ml-auto rounded px-1.5 py-px font-mono text-[10px] leading-tight ${
+                              active
+                                ? "bg-background/20 text-background"
+                                : "bg-warn/10 text-warn"
+                            }`}
+                          >
+                            {item.badge}
+                          </span>
+                        )}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="shrink-0 border-t border-line px-3 py-3">
+        <ul className="space-y-0.5">
+          {FOOTER_LINKS.map((link) => {
+            const Icon = link.icon;
+            return (
+              <li key={link.label}>
+                <Link
+                  href={link.href}
+                  onClick={onNavigate}
+                  target={link.external ? "_blank" : undefined}
+                  rel={link.external ? "noopener noreferrer" : undefined}
+                  className="flex items-center gap-2.5 rounded px-2 py-1.5 text-[13px] font-normal text-muted transition-colors hover:bg-neutral-100 hover:text-foreground"
+                >
+                  <Icon className="h-[15px] w-[15px] shrink-0" strokeWidth={1.75} />
+                  <span>{link.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-3 flex items-center gap-2.5 rounded border border-line bg-background px-2.5 py-2.5">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-foreground font-mono text-[10px] font-medium text-background">
+            RM
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[12px] font-medium leading-tight">
+              Ramesh
+            </span>
+            <span className="block truncate font-mono text-[10px] leading-tight text-subtle">
+              Ramesh1234@gmail.com
+            </span>
+          </span>
         </div>
       </div>
-    </>
+    </div>
   );
-};
-export { Sidebar };
+}
 
-export const DemoOne = () => {
+export function Sidebar({
+  drawerOpen,
+  onDrawerChange,
+}: {
+  drawerOpen: boolean;
+  onDrawerChange: (open: boolean) => void;
+}) {
   return (
     <>
-      <Sidebar />
+      <AnimatePresence>
+        {drawerOpen && (
+          <>
+            <motion.button
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="fixed inset-0 z-40 bg-foreground/20 md:hidden"
+              onClick={() => onDrawerChange(false)}
+              aria-label="Close menu"
+            />
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "tween", duration: 0.22, ease: "easeOut" }}
+              className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] border-r border-line bg-surface md:hidden"
+              role="dialog"
+              aria-modal="true"
+            >
+              <SidebarContent onNavigate={() => onDrawerChange(false)} />
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-surface md:block">
+        <SidebarContent />
+      </aside>
     </>
   );
-};
+}
