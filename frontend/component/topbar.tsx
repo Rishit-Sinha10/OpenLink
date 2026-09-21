@@ -8,7 +8,7 @@ import { CommandPalette } from "./command-palette";
 import { NAV_SECTIONS } from "./nav";
 
 function pageTitle(pathname: string) {
-  if (pathname === "/") return "Overview";
+  if (pathname === "/dashboard") return "Overview";
   for (const section of NAV_SECTIONS) {
     const found = section.items.find((i) => i.href === pathname);
     if (found) return found.label;

@@ -28,7 +28,7 @@ export function CommandPalette({ open, onOpenChange }: PaletteProps) {
       id: item.href,
       group: "Pages",
       label: item.label,
-      hint: item.href === "/" ? "/" : item.href,
+      hint: item.href,
       icon: item.icon,
       run: () => router.push(item.href),
     }));

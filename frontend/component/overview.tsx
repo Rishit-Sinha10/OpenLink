@@ -19,7 +19,7 @@ export function Overview() {
   return (
     <>
       <PageHeader
-        path="/overview"
+        path="/dashboard"
         title="Overview"
         description="Monitor your OpenLink API activity, providers, and system health."
       >

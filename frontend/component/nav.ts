@@ -30,43 +30,44 @@ export type NavSection = {
 export const NAV_SECTIONS: NavSection[] = [
   {
     label: null,
-    items: [{ label: "Overview", href: "/", icon: Activity }],
+    items: [{ label: "Overview", href: "/dashboard", icon: Activity }],
   },
   {
     label: "Playground",
     items: [
-      { label: "API Playground", href: "/playground", icon: Terminal },
-      { label: "Requests", href: "/requests", icon: Braces },
+      { label: "API Playground", href: "/dashboard/playground", icon: Terminal },
+      { label: "Requests", href: "/dashboard/requests", icon: Braces },
     ],
   },
   {
     label: "Providers",
     items: [
-      { label: "Providers", href: "/providers", icon: Server },
-      { label: "Models", href: "/models", icon: Cpu },
+      { label: "Providers", href: "/dashboard/providers", icon: Server },
+      { label: "Models", href: "/dashboard/models", icon: Cpu },
     ],
   },
   {
     label: "Observability",
     items: [
-      { label: "Logs", href: "/logs", icon: ScrollText },
-      { label: "Errors", href: "/errors", icon: TriangleAlert, badge: "12" },
-      { label: "Usage", href: "/usage", icon: ChartColumn },
+      { label: "Logs", href: "/dashboard/logs", icon: ScrollText },
+      { label: "Errors", href: "/dashboard/errors", icon: TriangleAlert, badge: "12" },
+      { label: "Usage", href: "/dashboard/usage", icon: ChartColumn },
     ],
   },
   {
     label: "Configuration",
     items: [
-      { label: "API Keys", href: "/api-keys", icon: KeyRound },
-      { label: "Settings", href: "/settings", icon: Settings },
+      { label: "API Keys", href: "/dashboard/api-keys", icon: KeyRound },
+      { label: "Settings", href: "/dashboard/settings", icon: Settings },
     ],
   },
 ];
 
 export const FOOTER_LINKS: { label: string; href: string; icon: LucideIcon; external?: boolean }[] = [
+  { label: "Website", href: "/", icon: Activity },
   { label: "Documentation", href: "https://openlink.dev/docs", icon: BookOpen, external: true },
   { label: "GitHub", href: "https://github.com/openlink/openlink", icon: GitBranch, external: true },
-  { label: "User Profile", href: "/settings", icon: User },
+  { label: "User Profile", href: "/dashboard/settings", icon: User },
 ];
 
 export const ALL_NAV_ITEMS = NAV_SECTIONS.flatMap((s) => s.items);

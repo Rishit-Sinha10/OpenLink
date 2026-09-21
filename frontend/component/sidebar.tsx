@@ -7,7 +7,6 @@ import { X } from "lucide-react";
 import { FOOTER_LINKS, NAV_SECTIONS } from "./nav";
 
 function isActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(href + "/");
 }
 
@@ -18,7 +17,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     <div className="flex h-full flex-col">
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
         <Link
-          href="/"
+          href="/dashboard"
           onClick={onNavigate}
           className="flex items-center gap-2.5"
           aria-label="OpenLink — Overview"
