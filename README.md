@@ -22,7 +22,7 @@ OpenLink is a full-stack application with a Next.js frontend and an Express-base
 - Serves interactive Swagger UI documentation locally.
 - Validates requests with Zod and normalizes provider responses.
 - Implements provider-specific error handling, timeouts, and authentication.
-
+- Includes user authentication page with Supabase and OAuth integration (Google, GitHub).
 ## Requirements
 
 - Node.js (for the backend)
@@ -169,14 +169,19 @@ OpenLink
 │       └── .env
 └── frontend/
     ├── app/
+    │   ├── auth/                   # Authentication route
     │   ├── layout.tsx              # Root layout with Geist fonts
     │   └── page.tsx                # Default Next.js page
+    ├── component/                  # Reusable UI components and auth buttons
+    ├── lib/
+    │   └── docs/                   # Documentation content modules
+    ├── utils/
+    │   └── supabase/               # Supabase authentication helpers
     ├── package.json
     ├── next.config.ts
     ├── tsconfig.json
     └── public/
 ```
-
 ## Tests
 
 Run the backend test suite.
