@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { HeroRequest } from "@/component/landing/hero-request";
 import { RequestAccessForm } from "@/component/landing/request-access-form";
-
 const STEPS = [
   {
     n: "1",
@@ -30,9 +29,27 @@ const STEPS = [
 ];
 
 const PROVIDERS = [
-  { provider: "Anthropic", model: "Claude Sonnet", best: "careful general reasoning", region: "us", reliability: "99.6%" },
-  { provider: "Google", model: "Gemini 2.5", best: "long context, multimodal", region: "global", reliability: "99.3%" },
-  { provider: "Sarvam", model: "Sarvam AI", best: "Hindi + 22 Indian languages, speech", region: "in-1", reliability: "98.9%" },
+  {
+    provider: "Anthropic",
+    model: "Claude Sonnet",
+    best: "careful general reasoning",
+    region: "us",
+    reliability: "99.6%",
+  },
+  {
+    provider: "Google",
+    model: "Gemini 2.5",
+    best: "long context, multimodal",
+    region: "global",
+    reliability: "99.3%",
+  },
+  {
+    provider: "Sarvam",
+    model: "Sarvam AI",
+    best: "Hindi + 22 Indian languages, speech",
+    region: "in-1",
+    reliability: "98.9%",
+  },
 ];
 
 const KEEPS = [
@@ -53,7 +70,13 @@ const KEEPS = [
   },
 ];
 
-function Eyebrow({ slug, children }: { slug: string; children?: React.ReactNode }) {
+function Eyebrow({
+  slug,
+  children,
+}: {
+  slug: string;
+  children?: React.ReactNode;
+}) {
   return (
     <p className="mb-4 font-mono text-[11px] text-subtle">
       <span className="text-faint" aria-hidden>
@@ -70,7 +93,10 @@ export default function Page() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-line">
         <div className="mx-auto flex h-14 w-full max-w-[880px] items-center justify-between px-5">
-          <Link href="/" className="font-mono text-[13px] font-medium tracking-tight">
+          <Link
+            href="/"
+            className="font-mono text-[13px] font-medium tracking-tight"
+          >
             <span className="select-none text-faint" aria-hidden>
               &gt;{" "}
             </span>
@@ -80,7 +106,10 @@ export default function Page() {
             <a href="#how" className="transition-colors hover:text-foreground">
               How it works
             </a>
-            <a href="#providers" className="transition-colors hover:text-foreground">
+            <a
+              href="#providers"
+              className="transition-colors hover:text-foreground"
+            >
               Providers
             </a>
             <a
@@ -125,7 +154,7 @@ export default function Page() {
             <p className="mt-1 font-mono text-[11px]">
               Already have a key?{" "}
               <Link
-                href="/dashboard"
+                href="/auth"
                 className="text-subtle underline decoration-line-strong underline-offset-2 transition-colors hover:text-foreground"
               >
                 Open your dashboard →
@@ -172,7 +201,10 @@ client = OpenAI
 
         <hr className="border-line" />
 
-        <section id="how" className="mx-auto w-full max-w-[880px] scroll-mt-8 px-5 py-14 md:py-20">
+        <section
+          id="how"
+          className="mx-auto w-full max-w-[880px] scroll-mt-8 px-5 py-14 md:py-20"
+        >
           <Eyebrow slug="request-routing" />
           <h2 className="font-mono text-[22px] font-medium tracking-tight md:text-[26px]">
             How a request flows.
@@ -209,7 +241,10 @@ client = OpenAI
 
         <hr className="border-line" />
 
-        <section id="providers" className="mx-auto w-full max-w-[880px] scroll-mt-8 px-5 py-14 md:py-20">
+        <section
+          id="providers"
+          className="mx-auto w-full max-w-[880px] scroll-mt-8 px-5 py-14 md:py-20"
+        >
           <Eyebrow slug="providers — who answers, today" />
           <h2 className="font-mono text-[22px] font-medium tracking-tight md:text-[26px]">
             Three providers, one endpoint.
@@ -223,7 +258,13 @@ client = OpenAI
             <table className="w-full min-w-[640px] border-collapse bg-surface text-left">
               <thead>
                 <tr className="border-b border-line">
-                  {["Provider", "Model", "Best for", "Region", "Reliability"].map((h) => (
+                  {[
+                    "Provider",
+                    "Model",
+                    "Best for",
+                    "Region",
+                    "Reliability",
+                  ].map((h) => (
                     <th
                       key={h}
                       className="px-4 py-3 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-faint"
@@ -235,15 +276,22 @@ client = OpenAI
               </thead>
               <tbody>
                 {PROVIDERS.map((p, i) => (
-                  <tr key={p.provider} className={i > 0 ? "border-t border-line" : ""}>
+                  <tr
+                    key={p.provider}
+                    className={i > 0 ? "border-t border-line" : ""}
+                  >
                     <td className="px-4 py-3.5 font-mono text-[12px] font-medium">
                       {p.provider}
                     </td>
                     <td className="px-4 py-3.5 font-mono text-[12px] text-subtle">
                       {p.model}
                     </td>
-                    <td className="px-4 py-3.5 text-[13px] text-muted">{p.best}</td>
-                    <td className="px-4 py-3.5 font-mono text-[11px] text-subtle">{p.region}</td>
+                    <td className="px-4 py-3.5 text-[13px] text-muted">
+                      {p.best}
+                    </td>
+                    <td className="px-4 py-3.5 font-mono text-[11px] text-subtle">
+                      {p.region}
+                    </td>
                     <td className="px-4 py-3.5 font-mono text-[12px] text-ok tabular-nums">
                       {p.reliability}
                     </td>
@@ -272,7 +320,9 @@ client = OpenAI
                   {keep.label}
                 </p>
                 <h3 className="mt-2 text-[15px] font-medium">{keep.title}</h3>
-                <p className="mt-1.5 text-[14px] leading-[1.7] text-muted">{keep.body}</p>
+                <p className="mt-1.5 text-[14px] leading-[1.7] text-muted">
+                  {keep.body}
+                </p>
               </div>
             ))}
           </div>
@@ -286,8 +336,8 @@ client = OpenAI
             Request access
           </h2>
           <p className="mx-auto mt-3 max-w-md text-[15px] leading-[1.7] text-muted">
-            We onboard in batches, every Tuesday. You&apos;ll leave with one key,
-            three providers, and a dashboard that talks back.
+            We onboard in batches, every Tuesday. You&apos;ll leave with one
+            key, three providers, and a dashboard that talks back.
           </p>
           <div className="mt-7 flex justify-center">
             <RequestAccessForm />
@@ -310,13 +360,22 @@ client = OpenAI
             <a href="#how" className="transition-colors hover:text-foreground">
               How it works
             </a>
-            <a href="#providers" className="transition-colors hover:text-foreground">
+            <a
+              href="#providers"
+              className="transition-colors hover:text-foreground"
+            >
               Providers
             </a>
-            <a href="https://openlink.dev/docs" className="transition-colors hover:text-foreground">
+            <a
+              href="https://openlink.dev/docs"
+              className="transition-colors hover:text-foreground"
+            >
               Docs
             </a>
-            <a href="https://github.com/openlink/openlink" className="transition-colors hover:text-foreground">
+            <a
+              href="https://github.com/openlink/openlink"
+              className="transition-colors hover:text-foreground"
+            >
               GitHub
             </a>
           </nav>
