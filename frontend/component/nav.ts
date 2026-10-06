@@ -65,7 +65,7 @@ export const NAV_SECTIONS: NavSection[] = [
 
 export const FOOTER_LINKS: { label: string; href: string; icon: LucideIcon; external?: boolean }[] = [
   { label: "Website", href: "/", icon: Activity },
-  { label: "Documentation", href: "https://openlink.dev/docs", icon: BookOpen, external: true },
+  { label: "Documentation", href: "/docs", icon: BookOpen },
   { label: "GitHub", href: "https://github.com/openlink/openlink", icon: GitBranch, external: true },
   { label: "User Profile", href: "/dashboard/settings", icon: User },
 ];

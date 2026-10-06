@@ -112,12 +112,12 @@ export default function Page() {
             >
               Providers
             </a>
-            <a
-              href="https://openlink.dev/docs"
+            <Link
+              href="/docs"
               className="transition-colors hover:text-foreground"
             >
               Docs
-            </a>
+            </Link>
             <Link
               href="#access"
               className="rounded bg-foreground px-3 py-1.5 font-medium text-background transition-opacity hover:opacity-85"
@@ -366,12 +366,9 @@ client = OpenAI
             >
               Providers
             </a>
-            <a
-              href="https://openlink.dev/docs"
-              className="transition-colors hover:text-foreground"
-            >
+            <Link href="/docs" className="transition-colors hover:text-foreground">
               Docs
-            </a>
+            </Link>
             <a
               href="https://github.com/openlink/openlink"
               className="transition-colors hover:text-foreground"

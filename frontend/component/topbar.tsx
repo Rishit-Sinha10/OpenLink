@@ -69,9 +69,7 @@ export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
           </button>
 
           <Link
-            href="https://openlink.dev/docs"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/docs"
             className="hidden h-8 items-center gap-1.5 rounded px-2 text-[12px] text-muted transition-colors hover:bg-neutral-100 hover:text-foreground sm:flex"
           >
             <BookOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
