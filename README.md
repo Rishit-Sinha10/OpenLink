@@ -205,6 +205,7 @@ The frontend has an ESLint configuration but no visible test scripts.
 
 Additional design and scope documents are in the `docs/` directory:
 
+- `docs/provider-agnostic-architecture.md` — implemented adapter architecture and provider extension guide.
 - `docs/Architechture_Design.md`
 - `docs/ledger_scope.md`
 - `docs/mvp.md`

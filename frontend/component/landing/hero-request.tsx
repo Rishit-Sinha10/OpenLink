@@ -22,7 +22,7 @@ export function HeroRequest() {
       setLen(i);
       if (i >= COMMAND.length) {
         window.clearInterval(iv);
-        window.setTimeout(() => setDone(true), 300);
+        window.setTimeout(() => setDone(true), 600);
       }
     }, 26);
     return () => window.clearInterval(iv);
@@ -43,7 +43,7 @@ export function HeroRequest() {
         )}
       </pre>
       <div
-        className={`flex items-center gap-5 border-t border-white/10 px-4 py-3 font-mono text-[11.5px] transition-opacity duration-300 md:px-5 ${
+        className={`flex items-center gap-5 border-t border-white/10 px-4 py-3 font-mono text-[11.5px] transition-opacity duration-900 md:px-5 ${
           done ? "opacity-100" : "opacity-0"
         }`}
       >
