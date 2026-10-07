@@ -103,8 +103,9 @@ export const DOC_TREE: DocTree[] = [
 
 const byPath = new Map(DOC_PAGES.map((p) => [p.path, p]));
 
-export function getDocPage(slug: string[]) {
-  const path = slug.length === 0 ? "/docs" : `/docs/${slug.join("/")}`;
+export function getDocPage(slug?: string[]) {
+  const parts = slug ?? [];
+  const path = parts.length === 0 ? "/docs" : `/docs/${parts.join("/")}`;
   return byPath.get(path) ?? null;
 }
 

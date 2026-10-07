@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 
-const COMMAND = `curl -X POST https://api.openlink.dev/v1/chat \\
-    -H "x-api-key: sk_live_openlink_ZQ3x_…" \\
-    -d '{"model":"auto","messages":[{"role":"user","content":"मेरे ईमेल का सारांश दो"}]}'`;
+const COMMAND = `curl -X POST https://api.openlink.dev/api/v1/generate \\
+    -H "Content-Type: application/json" \\
+    -d '{"provider":"gemini","prompt":"मेरे ईमेल का सारांश दो"}'`;
 
-const RESPONSE = ["200 OK", "claude-sonnet", "382 ms", "₹0.0042", "in-1"];
+const RESPONSE = ["200 · sample (not live)", "provider: gemini", "model: gemini-3.6-flash"];
 
 export function HeroRequest() {
   const reduce = useReducedMotion();

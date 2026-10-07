@@ -4,69 +4,58 @@ import { RequestAccessForm } from "@/component/landing/request-access-form";
 const STEPS = [
   {
     n: "1",
-    artifact: `POST /v1/chat`,
+    artifact: `POST /api/v1/generate`,
     title: "You call one endpoint.",
-    body: "Your app issues a single request. It never names a provider, and a 200 means the work is done.",
+    body: "Your app sends a prompt and the provider it wants. One HTTP route, no provider SDKs to install.",
   },
   {
     n: "2",
-    artifact: `weight: latency · availability · cost · language`,
-    title: "OpenLink picks the model.",
-    body: "It weighs what's live, what's fast, what's cheap, and what can answer in the language of the message.",
+    artifact: `provider: "gemini" | "sarvam"`,
+    title: "You pick who answers.",
+    body: "Each request names its provider. The gateway looks it up and hands off to the right adapter.",
   },
   {
     n: "3",
-    artifact: `429 → back off → next provider → 200 OK`,
-    title: "A stumble never reaches you.",
-    body: "On a rate limit or a timeout, the same request finishes on the next provider. Your user only sees the reply.",
+    artifact: `30 s timeout → 504`,
+    title: "Slow providers fail fast.",
+    body: "Every provider call is wrapped in a 30-second timeout. Instead of hanging or silently retrying, you get a clear error code.",
   },
   {
     n: "4",
-    artifact: `one log · one dashboard · one invoice`,
-    title: "You see all of it.",
-    body: "Every hop is recorded — response time, model, and the decimal of cost — in one place.",
+    artifact: `{ provider, model, content }`,
+    title: "One shape back.",
+    body: "Every provider returns the same JSON — which provider answered, which model, and the text.",
   },
 ];
 
 const PROVIDERS = [
   {
-    provider: "Anthropic",
-    model: "Claude Sonnet",
-    best: "careful general reasoning",
-    region: "us",
-    reliability: "99.6%",
-  },
-  {
     provider: "Google",
-    model: "Gemini 2.5",
-    best: "long context, multimodal",
-    region: "global",
-    reliability: "99.3%",
+    model: "gemini-3.6-flash",
+    best: "multilingual general reasoning",
   },
   {
     provider: "Sarvam",
-    model: "Sarvam AI",
-    best: "Hindi + 22 Indian languages, speech",
-    region: "in-1",
-    reliability: "98.9%",
+    model: "sarvam-105b",
+    best: "Hindi and 22 more Indian languages, speech",
   },
 ];
 
 const KEEPS = [
   {
-    label: "your interface",
-    title: "You keep your code.",
-    body: "Your SDK, your prompts, your logic all stay. OpenLink sits behind the key that's already in your config.",
+    label: "your code",
+    title: "Your logic stays.",
+    body: "Prompts, model picks, and fallbacks stay yours. OpenLink is one fetch call — nothing else in your app changes.",
   },
   {
     label: "your keys",
-    title: "One secret, one door.",
-    body: "Create, rotate, and retire a single key — and see who used it, and when, in one place.",
+    title: "Bring your own keys.",
+    body: "Gemini and Sarvam connect with keys from your server env — GEMINI_API_KEY and SARVAM_API_KEY.",
   },
   {
-    label: "your money",
-    title: "One bill that adds up.",
-    body: "All three providers appear on one invoice with per-provider lines. Cost stops being an archaeology project.",
+    label: "your data",
+    title: "Nothing is stored.",
+    body: "A prompt goes to the provider you named, and the text comes straight back. OpenLink persists no prompts.",
   },
 ];
 
@@ -112,13 +101,8 @@ export default function Page() {
             >
               Providers
             </a>
-<<<<<<< Updated upstream
             <Link
               href="/docs"
-=======
-            <a
-              href="http://localhost:3000/docs"
->>>>>>> Stashed changes
               className="transition-colors hover:text-foreground"
             >
               Docs
@@ -135,16 +119,16 @@ export default function Page() {
 
       <main>
         <section className="mx-auto w-full max-w-[880px] px-5 pt-16 pb-14 md:pt-24 md:pb-16">
-          <Eyebrow slug="one API for every model" />
+          <Eyebrow slug="two providers · one endpoint" />
           <h1 className="max-w-xl font-mono text-[40px] leading-[1.08] font-medium tracking-tight md:text-[56px]">
-            One API key.
+            One endpoint.
             <br />
-            Every model.
+            Pick a provider.
           </h1>
           <p className="mt-5 max-w-xl text-[16px] leading-[1.7] text-muted md:text-[17px]">
-            OpenLink sits in front of Claude, Gemini, and Sarvam and gives your
-            app a single endpoint, a single key, and a single bill. Your code
-            doesn&apos;t change — the keys in your config do.
+            OpenLink wraps Google Gemini and Sarvam behind one HTTP route. You
+            name the provider per request, and every response comes back in the
+            same shape — your code doesn&apos;t change.
           </p>
 
           <div className="mt-8">
@@ -154,10 +138,11 @@ export default function Page() {
           <div id="access" className="mt-8 scroll-mt-8">
             <RequestAccessForm />
             <p className="mt-2.5 font-mono text-[11px] text-faint">
-              Batch onboarding every Tuesday · no card · no contract
+              no waitlist collected today · this page switches on the form at
+              launch
             </p>
             <p className="mt-1 font-mono text-[11px]">
-              Already have a key?{" "}
+              Have an invite?{" "}
               <Link
                 href="/auth"
                 className="text-subtle underline decoration-line-strong underline-offset-2 transition-colors hover:text-foreground"
@@ -175,27 +160,36 @@ export default function Page() {
           <div className="grid gap-8 md:grid-cols-[1.25fr_1fr] md:gap-12">
             <div className="max-w-md">
               <h2 className="font-mono text-[22px] font-medium tracking-tight md:text-[26px]">
-                The setup: a base_url and a key.
+                One endpoint. Two adapters.
               </h2>
               <p className="mt-3 text-[15px] leading-[1.7] text-muted">
                 Most AI stacks are a pile of SDKs — one per provider, each with
-                its own auth, its own error shapes, its own billing portal.
-                OpenLink replaces the pile with one endpoint that speaks the API
-                you already know.
+                its own auth and its own response shape. OpenLink is a thin
+                proxy: one HTTP route, and your app never imports a provider
+                SDK.
               </p>
               <p className="mt-3 text-[15px] leading-[1.7] text-muted">
-                Swap the base_url and the key. Your calls, retries, and timeouts
-                read exactly the same.
+                Send a prompt with a provider name. Body in, text out — the same
+                JSON either way.
               </p>
             </div>
             <div className="overflow-hidden rounded bg-foreground font-mono text-[12px] leading-relaxed text-neutral-300">
               <div className="flex items-center gap-2 border-b border-white/10 px-4 py-2.5">
-                <span className="text-[10px] text-white/40">bridge.py</span>
+                <span className="text-[10px] text-white/40">client.ts</span>
               </div>
-              <pre className="px-4 py-4 text-[11.5px]">{`# the whole migration from SDKs —
-client = OpenAI
-  .base_url="https://api.openlink.dev"
-  .api_key=ENV["OPENLINK_KEY"]`}</pre>
+              <pre className="px-4 py-4 text-[11.5px]">{`const res = await fetch(
+  "https://api.openlink.dev/api/v1/generate",
+  {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider: "gemini",
+      prompt: "Summarize this thread",
+    }),
+  },
+);
+
+const { provider, model, content } = await res.json();`}</pre>
             </div>
           </div>
         </section>
@@ -248,24 +242,18 @@ client = OpenAI
         >
           <Eyebrow slug="providers — who answers, today" />
           <h2 className="font-mono text-[22px] font-medium tracking-tight md:text-[26px]">
-            Three providers, one endpoint.
+            Two providers, one endpoint.
           </h2>
           <p className="mt-3 max-w-xl text-[15px] leading-[1.7] text-muted">
-            You never pick one for good. When a request arrives, OpenLink picks
-            the best answerer — and your app stays out of the argument.
+            You name the provider per request. Same route, same response shape —
+            whichever one answers.
           </p>
 
           <div className="mt-8 overflow-x-auto rounded border border-line">
             <table className="w-full min-w-[640px] border-collapse bg-surface text-left">
               <thead>
                 <tr className="border-b border-line">
-                  {[
-                    "Provider",
-                    "Model",
-                    "Best for",
-                    "Region",
-                    "Reliability",
-                  ].map((h) => (
+                  {["Provider", "Model", "Best for"].map((h) => (
                     <th
                       key={h}
                       className="px-4 py-3 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-faint"
@@ -290,20 +278,14 @@ client = OpenAI
                     <td className="px-4 py-3.5 text-[13px] text-muted">
                       {p.best}
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-[11px] text-subtle">
-                      {p.region}
-                    </td>
-                    <td className="px-4 py-3.5 font-mono text-[12px] text-ok tabular-nums">
-                      {p.reliability}
-                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <p className="mt-3 font-mono text-[11px] text-faint">
-            Reliability measured through OpenLink over the trailing 30 days.
-            More providers ship every quarter.
+            Models are the server defaults today. More providers ship as they
+            get wired up.
           </p>
         </section>
 
@@ -337,8 +319,9 @@ client = OpenAI
             Request access
           </h2>
           <p className="mx-auto mt-3 max-w-md text-[15px] leading-[1.7] text-muted">
-            We onboard in batches, every Tuesday. You&apos;ll leave with one
-            key, three providers, and a dashboard that talks back.
+            Beta intake is not open yet. We onboard in batches — when it opens,
+            the form will land right here, and you&apos;ll start with one
+            endpoint and a provider wired in.
           </p>
           <div className="mt-7 flex justify-center">
             <RequestAccessForm />
@@ -367,14 +350,10 @@ client = OpenAI
             >
               Providers
             </a>
-<<<<<<< Updated upstream
-            <Link href="/docs" className="transition-colors hover:text-foreground">
-=======
-            <a
-              href="http://localhost:3000/docs"
+            <Link
+              href="/docs"
               className="transition-colors hover:text-foreground"
             >
->>>>>>> Stashed changes
               Docs
             </Link>
             <a

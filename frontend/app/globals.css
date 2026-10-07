@@ -65,3 +65,19 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Syntax-highlighted code blocks (shiki) */
+.docs-code .shiki {
+  background: transparent !important;
+}
+
+.docs-code .shiki code {
+  display: block;
+  min-width: max-content;
+  padding: 14px 18px;
+  font-family: var(--font-geist-mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  font-variant-ligatures: none;
+  tab-size: 2;
+}
