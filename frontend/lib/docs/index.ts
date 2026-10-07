@@ -1,26 +1,35 @@
-import type { DocPage, DocTree } from "./types";
-import { DOC_OVERVIEW, DOC_QUICKSTART, DOC_ARCHITECTURE } from "./intro";
+import type { DocPage, DocTree } from "../../app/docs/types";
+import {
+  DOC_OVERVIEW,
+  DOC_QUICKSTART,
+  DOC_ARCHITECTURE,
+} from "../../app/docs/intro";
 import {
   DOC_PROVIDERS,
   DOC_UNIFIED_API,
   DOC_RESPONSE_NORMALIZATION,
   DOC_ERROR_HANDLING,
   DOC_AUTHENTICATION,
-} from "./core";
+} from "../../app/docs/core";
 import {
   DOC_CHAT_COMPLETIONS,
   DOC_REF_PROVIDERS,
   DOC_REF_MODELS,
   DOC_REF_ERRORS,
-} from "./reference";
+} from "../../app/docs/reference";
 import {
   DOC_ADD_PROVIDER,
   DOC_STREAMING,
   DOC_RETRIES,
   DOC_RATE_LIMITS,
   DOC_WEBHOOKS,
-} from "./guides";
-import { DOC_SDK_TYPESCRIPT, DOC_SDK_JAVASCRIPT, DOC_FAQ, DOC_CHANGELOG } from "./sdk";
+} from "../../app/docs/guides";
+import {
+  DOC_SDK_TYPESCRIPT,
+  DOC_SDK_JAVASCRIPT,
+  DOC_FAQ,
+  DOC_CHANGELOG,
+} from "../../app/docs/sdk";
 
 export const DOC_PAGES: DocPage[] = [
   DOC_OVERVIEW,
@@ -95,7 +104,11 @@ export const DOC_TREE: DocTree[] = [
     label: "Resources",
     items: [
       { label: "FAQ", path: "/docs/faq" },
-      { label: "GitHub", path: "https://github.com/openlink/openlink", external: true },
+      {
+        label: "GitHub",
+        path: "https://github.com/openlink/openlink",
+        external: true,
+      },
       { label: "Changelog", path: "/docs/changelog" },
     ],
   },
@@ -110,7 +123,10 @@ export function getDocPage(slug: string[]) {
 
 export function allPaths() {
   return DOC_PAGES.map((p) => {
-    const segments = p.path.replace(/^\/docs/, "").split("/").filter(Boolean);
+    const segments = p.path
+      .replace(/^\/docs/, "")
+      .split("/")
+      .filter(Boolean);
     return { slug: segments };
   });
 }

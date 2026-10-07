@@ -112,8 +112,13 @@ export default function Page() {
             >
               Providers
             </a>
+<<<<<<< Updated upstream
             <Link
               href="/docs"
+=======
+            <a
+              href="http://localhost:3000/docs"
+>>>>>>> Stashed changes
               className="transition-colors hover:text-foreground"
             >
               Docs
@@ -161,10 +166,6 @@ export default function Page() {
               </Link>
             </p>
           </div>
-
-          <p className="mt-12 border-t border-line pt-4 font-mono text-[11px] tracking-wide text-faint">
-            uptime 99.98% · 3 providers · region in-1 · gateway v0.4.1
-          </p>
         </section>
 
         <hr className="border-line" />
@@ -366,7 +367,14 @@ client = OpenAI
             >
               Providers
             </a>
+<<<<<<< Updated upstream
             <Link href="/docs" className="transition-colors hover:text-foreground">
+=======
+            <a
+              href="http://localhost:3000/docs"
+              className="transition-colors hover:text-foreground"
+            >
+>>>>>>> Stashed changes
               Docs
             </Link>
             <a
@@ -376,12 +384,6 @@ client = OpenAI
               GitHub
             </a>
           </nav>
-        </div>
-        <div className="mx-auto w-full max-w-[880px] px-5 pb-6">
-          <p className="border-t border-line pt-4 font-mono text-[11px] text-faint">
-            © 2026 openlink · keys stay in your config · region in-1 ·{" "}
-            <span className="text-ok">200 OK</span>
-          </p>
         </div>
       </footer>
     </div>

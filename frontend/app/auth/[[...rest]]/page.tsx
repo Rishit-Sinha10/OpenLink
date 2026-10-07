@@ -1,4 +1,4 @@
-import { cn } from "@/lib/docs/utils";
+import { cn } from "@/app/docs/utils";
 import { GoogleSignInButton } from "@/component/ui/google-button";
 import { GithubSignInButton } from "@/component/ui/github-button";
 export default function LoginPage() {
@@ -25,7 +25,7 @@ export function LoginForm({
               OpenLink
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              Sign in to continue to your account.
+              Login in to continue to your account.
             </p>
           </div>
           <div className="grid gap-3">
@@ -50,15 +50,14 @@ export function LoginForm({
         {" "}
         <img
           src="/image.png"
-          alt="Healthcare"
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-black/20" />
         <div className="absolute bottom-10 left-10 max-w-lg text-white">
           <p className="font-display text-4xl leading-tight tracking-tight">
-            Intelligence for
+            One Interface For
             <br />
-            <span className="italic">better healthcare.</span>
+            <span className="italic">Every AI Provider</span>
           </p>
         </div>
       </div>

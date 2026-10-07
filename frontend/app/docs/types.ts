@@ -4,7 +4,12 @@ export type Block =
   | { t: "p"; text: string }
   | { t: "h3"; text: string }
   | { t: "code"; code: string; lang?: CodeLang; file?: string }
-  | { t: "callout"; tone: "note" | "tip" | "warn"; title?: string; text: string }
+  | {
+      t: "callout";
+      tone: "note" | "tip" | "warn";
+      title?: string;
+      text: string;
+    }
   | { t: "ul"; items: string[] }
   | { t: "ol"; items: string[] }
   | { t: "table"; head: string[]; rows: string[][] };
