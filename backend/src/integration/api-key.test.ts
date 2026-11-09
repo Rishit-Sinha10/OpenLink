@@ -3,17 +3,21 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { createApp } from "../app.js";
 import { ApiKeyService, hashApiKey } from "../services/api-key.service.js";
 import { InMemoryApiKeyRepository } from "../repositories/api-key.repository.js";
+import { UsageService } from "../services/usage.service.js";
+import { InMemoryUsageRepository } from "../repositories/usage.repository.js";
 import { request as httpRequest } from "node:http";
 import type { Server } from "node:http";
 
 const repository = new InMemoryApiKeyRepository();
 const apiKeyService = new ApiKeyService(repository);
+const usageService = new UsageService(new InMemoryUsageRepository());
 const accessTokens: Record<string, string> = {
   "token-user-a": "user-a",
   "token-user-b": "user-b",
 };
 const testApp = createApp({
   apiKeyService,
+  usageService,
   verifyUser: async (token) => accessTokens[token] ?? null,
 });
 

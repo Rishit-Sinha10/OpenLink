@@ -64,7 +64,14 @@ export class FileApiKeyRepository implements ApiKeyRepository {
       }
       for (const record of parsed as ApiKeyRecord[]) {
         if (record && typeof record.id === "string") {
-          this.records.set(record.id, clone(record));
+          this.records.set(
+            record.id,
+            clone({
+              ...record,
+              rateLimitPerMinute: record.rateLimitPerMinute ?? null,
+              dailyRequestQuota: record.dailyRequestQuota ?? null,
+            }),
+          );
         }
       }
     } catch {

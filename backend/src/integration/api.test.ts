@@ -18,12 +18,16 @@ vi.mock("@google/generative-ai", () => ({
 import { createApp } from "../app.js";
 import { ApiKeyService } from "../services/api-key.service.js";
 import { InMemoryApiKeyRepository } from "../repositories/api-key.repository.js";
+import { UsageService } from "../services/usage.service.js";
+import { InMemoryUsageRepository } from "../repositories/usage.repository.js";
 import { request as httpRequest } from "node:http";
 import type { Server } from "node:http";
 
 const apiKeyService = new ApiKeyService(new InMemoryApiKeyRepository());
+const usageService = new UsageService(new InMemoryUsageRepository());
 const testApp = createApp({
   apiKeyService,
+  usageService,
   verifyUser: async () => null,
 });
 let validKey = "";

@@ -6,6 +6,7 @@ import {
   createApiKeyController,
   listApiKeysController,
   revokeApiKeyController,
+  updateApiKeyController,
 } from "../controllers/api-key.controller.js";
 
 export const createApiKeyRouter = (
@@ -16,6 +17,7 @@ export const createApiKeyRouter = (
   router.use(requireUser(verifyUser));
   router.get("/", listApiKeysController(service));
   router.post("/", createApiKeyController(service));
+  router.patch("/:id", updateApiKeyController(service));
   router.delete("/:id", revokeApiKeyController(service));
   return router;
 };

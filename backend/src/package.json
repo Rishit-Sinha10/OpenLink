@@ -8,6 +8,8 @@
     "dev": "tsx watch server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
+    "db:migrate": "tsx db/migrate.ts",
+    "db:import": "tsx db/import-json.ts",
     "test": "vitest run"
   },
   "keywords": [],
@@ -17,12 +19,15 @@
     "@google/generative-ai": "^0.24.1",
     "dotenv": "^16.4.7",
     "express": "^5.2.1",
+    "ioredis": "^6.0.0",
+    "pg": "^8.23.1",
     "sarvamai": "1.1.8-alpha.5",
     "zod": "^4.6.5"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.1",
+    "@types/pg": "^8.23.1",
     "tsx": "^4.23.13",
     "typescript": "^7.0.2",
     "vitest": "^5.0.1"

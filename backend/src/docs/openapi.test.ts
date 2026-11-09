@@ -94,6 +94,8 @@ describe("OpenAPI specification", () => {
         "INVALID_REQUEST",
         "UNAUTHORIZED",
         "API_KEY_NOT_FOUND",
+        "RATE_LIMITED",
+        "QUOTA_EXCEEDED",
         "PROVIDER_NOT_SUPPORTED",
         "PROVIDER_AUTH_FAILED",
         "PROVIDER_GENERATION_FAILED",
@@ -108,8 +110,8 @@ describe("OpenAPI specification", () => {
 
   it("documents the error responses with the implemented HTTP statuses", () => {
     const responses = postOperation?.responses ?? {};
-    expect(Object.keys(responses)).toEqual(["200", "400", "401", "404", "500", "502", "504"]);
-    for (const status of ["200", "400", "401", "404", "502", "504", "500"]) {
+    expect(Object.keys(responses)).toEqual(["200", "400", "401", "404", "429", "500", "502", "504"]);
+    for (const status of ["200", "400", "401", "404", "429", "502", "504", "500"]) {
       expect(responses[status]).toBeDefined();
     }
   });

@@ -182,6 +182,35 @@ export const openApiSpec: OpenApiDocument = {
               },
             },
           },
+          "429": {
+            description:
+              "The API key exceeded its per-minute rate limit (RATE_LIMITED) or daily request quota (QUOTA_EXCEEDED).",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/ErrorResponse" },
+                examples: {
+                  rateLimited: {
+                    summary: "Rate limit exceeded",
+                    value: {
+                      error: {
+                        code: "RATE_LIMITED",
+                        message: "Rate limit exceeded",
+                      },
+                    },
+                  },
+                  quotaExceeded: {
+                    summary: "Daily quota exceeded",
+                    value: {
+                      error: {
+                        code: "QUOTA_EXCEEDED",
+                        message: "Daily request quota exceeded",
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
           "502": {
             description:
               "The provider could not authenticate (PROVIDER_AUTH_FAILED) or the provider failed to generate a response (PROVIDER_GENERATION_FAILED)",
@@ -291,6 +320,8 @@ export const openApiSpec: OpenApiDocument = {
               "INVALID_REQUEST",
               "UNAUTHORIZED",
               "API_KEY_NOT_FOUND",
+              "RATE_LIMITED",
+              "QUOTA_EXCEEDED",
               "PROVIDER_NOT_SUPPORTED",
               "PROVIDER_AUTH_FAILED",
               "PROVIDER_GENERATION_FAILED",

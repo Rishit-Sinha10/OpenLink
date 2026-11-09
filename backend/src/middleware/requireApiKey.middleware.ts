@@ -46,6 +46,7 @@ export const requireApiKey = (service: ApiKeyService): RequestHandler => {
       }
       res.locals.apiKeyId = record.id;
       res.locals.userId = record.userId;
+      res.locals.apiKey = record;
       next();
     } catch (error) {
       next(error);

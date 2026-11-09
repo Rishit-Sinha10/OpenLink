@@ -3,12 +3,15 @@ import { resolve } from "node:path";
 import type {
   ApiKeyMetadata,
   ApiKeyRecord,
+  ApiKeyUpdate,
   CreatedApiKey,
 } from "../types/api-key.js";
 import {
   FileApiKeyRepository,
   type ApiKeyRepository,
 } from "../repositories/api-key.repository.js";
+import { PostgresApiKeyRepository } from "../repositories/postgres-api-key.repository.js";
+import { getDatabasePool } from "../db/pool.js";
 
 export const API_KEY_PREFIX = "ol_live_";
 
@@ -20,15 +23,29 @@ const toMetadata = (record: ApiKeyRecord): ApiKeyMetadata => ({
   name: record.name,
   prefix: record.prefix,
   last4: record.last4,
+  rateLimitPerMinute: record.rateLimitPerMinute,
+  dailyRequestQuota: record.dailyRequestQuota,
   createdAt: record.createdAt,
   lastUsedAt: record.lastUsedAt,
   revokedAt: record.revokedAt,
 });
 
+export interface ApiKeyLimits {
+  rateLimitPerMinute: number | null;
+  dailyRequestQuota: number | null;
+}
+
 export class ApiKeyService {
   constructor(private readonly repository: ApiKeyRepository) {}
 
-  async create(userId: string, name: string): Promise<CreatedApiKey> {
+  async create(
+    userId: string,
+    name: string,
+    limits: ApiKeyLimits = {
+      rateLimitPerMinute: null,
+      dailyRequestQuota: null,
+    },
+  ): Promise<CreatedApiKey> {
     const secret = `${API_KEY_PREFIX}${randomBytes(32).toString("base64url")}`;
     const record: ApiKeyRecord = {
       id: randomUUID(),
@@ -37,6 +54,8 @@ export class ApiKeyService {
       keyHash: hashApiKey(secret),
       prefix: secret.slice(0, API_KEY_PREFIX.length + 4),
       last4: secret.slice(-4),
+      rateLimitPerMinute: limits.rateLimitPerMinute,
+      dailyRequestQuota: limits.dailyRequestQuota,
       createdAt: new Date().toISOString(),
       lastUsedAt: null,
       revokedAt: null,
@@ -50,6 +69,28 @@ export class ApiKeyService {
     return records
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
       .map(toMetadata);
+  }
+
+  async update(
+    userId: string,
+    id: string,
+    changes: ApiKeyUpdate,
+  ): Promise<ApiKeyMetadata | null> {
+    const record = await this.repository.findById(id);
+    if (!record || record.userId !== userId) {
+      return null;
+    }
+    if (changes.name !== undefined) {
+      record.name = changes.name;
+    }
+    if (changes.rateLimitPerMinute !== undefined) {
+      record.rateLimitPerMinute = changes.rateLimitPerMinute;
+    }
+    if (changes.dailyRequestQuota !== undefined) {
+      record.dailyRequestQuota = changes.dailyRequestQuota;
+    }
+    await this.repository.update(record);
+    return toMetadata(record);
   }
 
   async revoke(userId: string, id: string): Promise<ApiKeyMetadata | null> {
@@ -79,6 +120,9 @@ export class ApiKeyService {
 }
 
 export const createDefaultApiKeyService = (): ApiKeyService => {
+  if (process.env.DATABASE_URL?.trim()) {
+    return new ApiKeyService(new PostgresApiKeyRepository(getDatabasePool()));
+  }
   const storeFile =
     process.env.API_KEY_STORE_FILE?.trim() ||
     resolve(process.cwd(), ".data", "api-keys.json");

@@ -12,6 +12,11 @@ interface SarvamResponse {
       content?: string;
     };
   }>;
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+    total_tokens?: number;
+  };
 }
 
 export class SarvamProvider implements AIProvider {
@@ -87,6 +92,15 @@ export class SarvamProvider implements AIProvider {
         provider: "sarvam",
         model: this.model,
         content,
+        ...(payload.usage
+          ? {
+              usage: {
+                inputTokens: payload.usage.prompt_tokens ?? null,
+                outputTokens: payload.usage.completion_tokens ?? null,
+                totalTokens: payload.usage.total_tokens ?? null,
+              },
+            }
+          : {}),
       };
     } catch (error) {
       if (error instanceof AppError) {

@@ -31,10 +31,19 @@ export class GeminiProvider implements AIProvider {
     try {
       const model = this.genAI.getGenerativeModel({ model: this.model });
       const result = await model.generateContent(request.prompt);
+      const metadata = result.response.usageMetadata;
+      const usage = metadata
+        ? {
+            inputTokens: metadata.promptTokenCount ?? null,
+            outputTokens: metadata.candidatesTokenCount ?? null,
+            totalTokens: metadata.totalTokenCount ?? null,
+          }
+        : undefined;
       return {
         provider: "gemini",
         model: this.model,
         content: result.response.text(),
+        ...(usage ? { usage } : {}),
       };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
