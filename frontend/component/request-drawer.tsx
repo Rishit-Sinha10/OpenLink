@@ -4,49 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Copy, X } from "lucide-react";
-import { statusLabel } from "./data";
-import type { RequestRow } from "./data";
-
-const STATUS_TEXT: Record<number, string> = {
-  200: "text-ok",
-  429: "text-warn",
-  500: "text-danger",
-};
-
-function CodeBlock({
-  method,
-  path,
-  status,
-  json,
-}: {
-  method?: string;
-  path: string;
-  status?: number;
-  json: Record<string, unknown>;
-}) {
-  return (
-    <div className="overflow-hidden rounded bg-foreground text-neutral-300">
-      <div className="flex items-center gap-2 border-b border-white/10 px-3 py-2">
-        {method && (
-          <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-neutral-200">
-            {method}
-          </span>
-        )}
-        <span className="font-mono text-[11px] text-neutral-200">{path}</span>
-        {status !== undefined && (
-          <span
-            className={`ml-auto font-mono text-[11px] ${STATUS_TEXT[status] ?? "text-neutral-300"}`}
-          >
-            {status}
-          </span>
-        )}
-      </div>
-      <pre className="max-h-56 overflow-auto p-3 font-mono text-[11.5px] leading-relaxed whitespace-pre text-neutral-300">
-        {JSON.stringify(json, null, 2)}
-      </pre>
-    </div>
-  );
-}
+import type { RequestRecord } from "@/lib/api";
+import {
+  formatDateTime,
+  providerLabel,
+  statusLabel,
+  statusTextClass,
+} from "./usage-format";
 
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -54,7 +18,7 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
       <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-faint">
         {label}
       </dt>
-      <dd className="font-mono text-[12px]">{value}</dd>
+      <dd className="break-all font-mono text-[12px]">{value}</dd>
     </div>
   );
 }
@@ -87,7 +51,7 @@ export function RequestDrawer({
   row,
   onClose,
 }: {
-  row: RequestRow | null;
+  row: RequestRecord | null;
   onClose: () => void;
 }) {
   useEffect(() => {
@@ -131,7 +95,7 @@ export function RequestDrawer({
               <div className="flex items-center gap-2.5">
                 <h2 className="text-sm font-medium">Request Details</h2>
                 <span className="rounded bg-background px-1.5 py-0.5 font-mono text-[10px] text-subtle">
-                  {row.id.slice(0, 13)}…
+                  {row.requestId.slice(0, 13)}
                 </span>
               </div>
               <button
@@ -150,57 +114,81 @@ export function RequestDrawer({
                 </span>
                 POST {row.endpoint}
                 <span className="mx-2 text-faint" aria-hidden>
-                  ·
+                  |
                 </span>
-                <span className={STATUS_TEXT[row.status] ?? ""}>
+                <span className={statusTextClass(row.status)}>
                   {row.status} {statusLabel(row.status)}
                 </span>
               </p>
 
               <dl className="grid grid-cols-2 gap-x-4">
-                <Field label="Request ID" value={row.id} />
+                <Field label="Request ID" value={row.requestId} />
                 <Field
                   label="Status"
                   value={
-                    <span className={STATUS_TEXT[row.status] ?? ""}>
+                    <span className={statusTextClass(row.status)}>
                       {row.status} {statusLabel(row.status)}
                     </span>
                   }
                 />
-                <Field label="Provider" value={row.provider} />
-                <Field label="Model" value={row.model} />
-                <Field label="Latency" value={`${row.latency} ms`} />
                 <Field
-                  label="Timestamp"
-                  value={`Sep 20, 2026 · ${row.timestamp}`}
+                  label="Provider"
+                  value={providerLabel(row.provider)}
                 />
+                <Field label="Model" value={row.model ?? "\u2014"} />
+                <Field label="Latency" value={`${row.latencyMs} ms`} />
+                <Field
+                  label="Tokens"
+                  value={
+                    row.totalTokens === null
+                      ? "\u2014"
+                      : row.totalTokens.toLocaleString()
+                  }
+                />
+                <Field
+                  label="Error Code"
+                  value={row.errorCode ?? "\u2014"}
+                />
+                <Field label="Timestamp" value={formatDateTime(row.createdAt)} />
+                <Field label="API Key ID" value={row.apiKeyId} />
+                <Field label="User ID" value={row.userId} />
               </dl>
 
-              <div className="mt-5 space-y-3">
-                <CodeBlock
-                  method="POST"
-                  path={row.endpoint}
-                  json={row.requestBody}
-                />
-                <CodeBlock
-                  path={row.endpoint}
-                  status={row.status}
-                  json={row.responseBody}
-                />
+              <div className="mt-5">
+                <div className="overflow-hidden rounded bg-foreground text-neutral-300">
+                  <div className="flex items-center gap-2 border-b border-white/10 px-3 py-2">
+                    <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-neutral-200">
+                      LEDGER
+                    </span>
+                    <span className="font-mono text-[11px] text-neutral-200">
+                      {row.requestId}
+                    </span>
+                    <span
+                      className={`ml-auto font-mono text-[11px] ${statusTextClass(
+                        row.status,
+                      )}`}
+                    >
+                      {row.status}
+                    </span>
+                  </div>
+                  <pre className="max-h-56 overflow-auto p-3 font-mono text-[11.5px] leading-relaxed whitespace-pre text-neutral-300">
+                    {JSON.stringify(row, null, 2)}
+                  </pre>
+                </div>
               </div>
             </div>
 
             <div className="flex shrink-0 items-center gap-2 border-t border-line px-4 py-3">
               <CopyJsonButton
-                key={row.id}
-                value={JSON.stringify(row.responseBody, null, 2)}
+                key={row.requestId}
+                value={JSON.stringify(row, null, 2)}
               />
               <Link
-                href="/requests"
+                href="/dashboard/requests"
                 onClick={onClose}
                 className="flex h-8 flex-1 items-center justify-center rounded border border-line font-mono text-[12px] text-muted transition-colors hover:bg-neutral-100 hover:text-foreground"
               >
-                View full request
+                View full ledger
               </Link>
             </div>
           </motion.aside>

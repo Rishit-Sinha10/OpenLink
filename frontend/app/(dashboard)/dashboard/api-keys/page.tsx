@@ -1,40 +1,60 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Check, Copy, KeyRound, Trash2 } from "lucide-react";
+import { Fragment, useEffect, useState } from "react";
+import { Check, Copy, KeyRound, Pencil, Trash2, X } from "lucide-react";
 import { PageHeader } from "@/component/page-header";
-import { createClient } from "@/utils/supabase/client";
+import { formatDateTime } from "@/component/usage-format";
+import {
+  fetchWithSession,
+  type ApiKeyListResponse,
+  type ApiKeyMetadata,
+  type ApiKeyResponse,
+  type CreatedApiKey,
+  type UsageByApiKey,
+} from "@/lib/api";
 
-interface ApiKeyMetadata {
-  id: string;
-  name: string;
-  prefix: string;
-  last4: string;
-  createdAt: string;
-  lastUsedAt: string | null;
-  revokedAt: string | null;
-}
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+const EMPTY_USAGE: UsageByApiKey = {
+  apiKeyId: "",
+  requests: 0,
+  errors: 0,
+  totalTokens: 0,
+  averageLatencyMs: 0,
+  lastUsedAt: null,
+};
 
 function formatDate(value: string | null) {
-  if (!value) {
-    return "Never";
+  return value ? formatDateTime(value) : "Never";
+}
+
+function parseLimit(input: string): number | null | undefined {
+  const trimmed = input.trim();
+  if (!trimmed) {
+    return null;
   }
-  return new Date(value).toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  const value = Number(trimmed);
+  if (!Number.isFinite(value) || value < 1) {
+    return undefined;
+  }
+  return Math.trunc(value);
 }
 
 export default function ApiKeysPage() {
   const [keys, setKeys] = useState<ApiKeyMetadata[]>([]);
+  const [usageByKey, setUsageByKey] = useState<Record<string, UsageByApiKey>>(
+    {},
+  );
   const [name, setName] = useState("");
+  const [rateLimitInput, setRateLimitInput] = useState("");
+  const [quotaInput, setQuotaInput] = useState("");
   const [newSecret, setNewSecret] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [revoking, setRevoking] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editRateLimit, setEditRateLimit] = useState("");
+  const [editQuota, setEditQuota] = useState("");
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
 
@@ -43,21 +63,24 @@ export default function ApiKeysPage() {
 
     async function load() {
       try {
-        const supabase = createClient();
-        const { data } = await supabase.auth.getSession();
-        const token = data.session?.access_token;
-        if (!token) {
-          throw new Error("Please sign in again to manage API keys.");
-        }
-        const response = await fetch(`${API_URL}/api/keys`, {
-          headers: { authorization: `Bearer ${token}` },
-        });
-        if (!response.ok) {
+        const [keysResponse, usageResponse] = await Promise.all([
+          fetchWithSession("/api/keys"),
+          fetchWithSession("/api/usage/by-key"),
+        ]);
+        if (!keysResponse.ok || !usageResponse.ok) {
           throw new Error("Unable to load API keys.");
         }
-        const body = (await response.json()) as { keys: ApiKeyMetadata[] };
+        const keysBody = (await keysResponse.json()) as ApiKeyListResponse;
+        const usageBody = (await usageResponse.json()) as {
+          byApiKey: UsageByApiKey[];
+        };
         if (active) {
-          setKeys(body.keys);
+          setKeys(keysBody.keys);
+          setUsageByKey(
+            Object.fromEntries(
+              usageBody.byApiKey.map((entry) => [entry.apiKeyId, entry]),
+            ),
+          );
           setError(null);
         }
       } catch (loadError) {
@@ -86,28 +109,37 @@ export default function ApiKeysPage() {
     setCreating(true);
     setError(null);
     try {
-      const supabase = createClient();
-      const { data } = await supabase.auth.getSession();
-      const token = data.session?.access_token;
-      if (!token) {
-        throw new Error("Please sign in again to manage API keys.");
+      const body: Record<string, unknown> = {};
+      if (name.trim()) {
+        body.name = name.trim();
       }
-      const body = name.trim() ? { name: name.trim() } : {};
-      const response = await fetch(`${API_URL}/api/keys`, {
+      const rateLimit = parseLimit(rateLimitInput);
+      if (rateLimit === undefined) {
+        throw new Error("Rate limit must be a positive whole number.");
+      }
+      if (rateLimit !== null) {
+        body.rateLimitPerMinute = rateLimit;
+      }
+      const quota = parseLimit(quotaInput);
+      if (quota === undefined) {
+        throw new Error("Daily quota must be a positive whole number.");
+      }
+      if (quota !== null) {
+        body.dailyRequestQuota = quota;
+      }
+      const response = await fetchWithSession("/api/keys", {
         method: "POST",
-        headers: {
-          "content-type": "application/json",
-          authorization: `Bearer ${token}`,
-        },
         body: JSON.stringify(body),
       });
       if (!response.ok) {
         throw new Error("Unable to create an API key.");
       }
-      const created = (await response.json()) as { secret: string };
+      const created = (await response.json()) as CreatedApiKey;
       setNewSecret(created.secret);
       setCopied(false);
       setName("");
+      setRateLimitInput("");
+      setQuotaInput("");
       setReloadToken((value) => value + 1);
     } catch (createError) {
       setError(
@@ -120,19 +152,54 @@ export default function ApiKeysPage() {
     }
   }
 
+  function startEditing(key: ApiKeyMetadata) {
+    setEditingId(key.id);
+    setEditRateLimit(key.rateLimitPerMinute?.toString() ?? "");
+    setEditQuota(key.dailyRequestQuota?.toString() ?? "");
+  }
+
+  async function handleSaveLimits(id: string) {
+    const rateLimit = parseLimit(editRateLimit);
+    const quota = parseLimit(editQuota);
+    if (rateLimit === undefined || quota === undefined) {
+      setError("Limits must be positive whole numbers.");
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const response = await fetchWithSession(`/api/keys/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          rateLimitPerMinute: rateLimit,
+          dailyRequestQuota: quota,
+        }),
+      });
+      if (!response.ok) {
+        throw new Error("Unable to update this API key.");
+      }
+      const body = (await response.json()) as ApiKeyResponse;
+      setKeys((current) =>
+        current.map((key) => (key.id === id ? body.key : key)),
+      );
+      setEditingId(null);
+    } catch (updateError) {
+      setError(
+        updateError instanceof Error
+          ? updateError.message
+          : "Unable to update this API key.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function handleRevoke(id: string) {
     setRevoking(id);
     setError(null);
     try {
-      const supabase = createClient();
-      const { data } = await supabase.auth.getSession();
-      const token = data.session?.access_token;
-      if (!token) {
-        throw new Error("Please sign in again to manage API keys.");
-      }
-      const response = await fetch(`${API_URL}/api/keys/${id}`, {
+      const response = await fetchWithSession(`/api/keys/${id}`, {
         method: "DELETE",
-        headers: { authorization: `Bearer ${token}` },
       });
       if (!response.ok) {
         throw new Error("Unable to revoke this API key.");
@@ -144,6 +211,9 @@ export default function ApiKeysPage() {
             : key,
         ),
       );
+      if (editingId === id) {
+        setEditingId(null);
+      }
       setReloadToken((value) => value + 1);
     } catch (revokeError) {
       setError(
@@ -173,7 +243,7 @@ export default function ApiKeysPage() {
       <PageHeader
         path="/dashboard/api-keys"
         title="API Keys"
-        description="Keys for authenticating against the OpenLink gateway. The secret is shown once at creation and stored only as a hash."
+        description="Keys for authenticating against the OpenLink gateway. Secrets are shown once and stored only as hashes. Requests, errors, and tokens are tracked per key."
       />
 
       {newSecret && (
@@ -224,6 +294,32 @@ export default function ApiKeysPage() {
             className="h-8 w-full rounded border border-line bg-background px-2.5 text-[13px] outline-none transition-colors focus:border-line-strong"
           />
         </label>
+        <label className="w-[150px]">
+          <span className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+            Rate limit / min
+          </span>
+          <input
+            type="number"
+            min={1}
+            value={rateLimitInput}
+            onChange={(event) => setRateLimitInput(event.target.value)}
+            placeholder="Default (60)"
+            className="h-8 w-full rounded border border-line bg-background px-2.5 font-mono text-[12px] outline-none transition-colors focus:border-line-strong"
+          />
+        </label>
+        <label className="w-[150px]">
+          <span className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+            Daily quota
+          </span>
+          <input
+            type="number"
+            min={1}
+            value={quotaInput}
+            onChange={(event) => setQuotaInput(event.target.value)}
+            placeholder="Default (1000)"
+            className="h-8 w-full rounded border border-line bg-background px-2.5 font-mono text-[12px] outline-none transition-colors focus:border-line-strong"
+          />
+        </label>
         <button
           type="submit"
           disabled={creating}
@@ -243,69 +339,172 @@ export default function ApiKeysPage() {
       <section>
         <div className="overflow-hidden rounded border border-line bg-surface">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left">
+            <table className="w-full min-w-[1180px] text-left">
               <thead>
                 <tr className="border-b border-line bg-background font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
                   <th className="px-3 py-2 font-medium">Name</th>
                   <th className="px-3 py-2 font-medium">Key</th>
+                  <th className="px-3 py-2 font-medium">Limits</th>
+                  <th className="px-3 py-2 text-right font-medium">Requests</th>
+                  <th className="px-3 py-2 text-right font-medium">Errors</th>
+                  <th className="px-3 py-2 text-right font-medium">Tokens</th>
                   <th className="px-3 py-2 font-medium">Created</th>
                   <th className="px-3 py-2 font-medium">Last used</th>
                   <th className="px-3 py-2 font-medium">Status</th>
-                  <th className="px-3 py-2 text-right font-medium">Action</th>
+                  <th className="px-3 py-2 text-right font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody className="font-mono text-[12.5px]">
                 {keys.map((key) => {
                   const revoked = Boolean(key.revokedAt);
+                  const usage = usageByKey[key.id] ?? EMPTY_USAGE;
                   return (
-                    <tr
-                      key={key.id}
-                      className="border-b border-line last:border-0"
-                    >
-                      <td className="px-3 py-2.5">{key.name}</td>
-                      <td className="px-3 py-2.5 text-muted">
-                        {key.prefix}...{key.last4}
-                      </td>
-                      <td className="px-3 py-2.5 text-muted tabular-nums">
-                        {formatDate(key.createdAt)}
-                      </td>
-                      <td className="px-3 py-2.5 text-muted tabular-nums">
-                        {formatDate(key.lastUsedAt)}
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <span
-                          className={`flex items-center gap-1.5 ${
-                            revoked ? "text-danger" : "text-ok"
+                    <Fragment key={key.id}>
+                      <tr className="border-b border-line">
+                        <td className="px-3 py-2.5">{key.name}</td>
+                        <td className="px-3 py-2.5 text-muted">
+                          {key.prefix}...{key.last4}
+                        </td>
+                        <td className="px-3 py-2.5 text-muted">
+                          {key.rateLimitPerMinute
+                            ? `${key.rateLimitPerMinute}/min`
+                            : "Default"}
+                          <span className="text-faint"> | </span>
+                          {key.dailyRequestQuota
+                            ? `${key.dailyRequestQuota}/day`
+                            : "Default"}
+                        </td>
+                        <td className="px-3 py-2.5 text-right tabular-nums">
+                          {usage.requests.toLocaleString()}
+                        </td>
+                        <td
+                          className={`px-3 py-2.5 text-right tabular-nums ${
+                            usage.errors > 0 ? "text-danger" : "text-muted"
                           }`}
                         >
+                          {usage.errors.toLocaleString()}
+                        </td>
+                        <td className="px-3 py-2.5 text-right tabular-nums text-muted">
+                          {usage.totalTokens.toLocaleString()}
+                        </td>
+                        <td className="px-3 py-2.5 text-muted tabular-nums">
+                          {formatDate(key.createdAt)}
+                        </td>
+                        <td className="px-3 py-2.5 text-muted tabular-nums">
+                          {formatDate(key.lastUsedAt)}
+                        </td>
+                        <td className="px-3 py-2.5">
                           <span
-                            className="h-1.5 w-1.5 rounded-full"
-                            style={{ background: "currentColor" }}
-                            aria-hidden
-                          />
-                          {revoked ? "Revoked" : "Active"}
-                        </span>
-                      </td>
-                      <td className="px-3 py-2.5 text-right">
-                        {!revoked && (
-                          <button
-                            type="button"
-                            onClick={() => handleRevoke(key.id)}
-                            disabled={revoking === key.id}
-                            className="inline-flex h-7 items-center gap-1.5 rounded border border-line px-2 text-[11.5px] text-danger transition-colors hover:border-danger/40 hover:bg-danger/10 disabled:opacity-50"
+                            className={`flex items-center gap-1.5 ${
+                              revoked ? "text-danger" : "text-ok"
+                            }`}
                           >
-                            <Trash2 className="h-3 w-3" strokeWidth={1.75} />
-                            {revoking === key.id ? "Revoking..." : "Revoke"}
-                          </button>
-                        )}
-                      </td>
-                    </tr>
+                            <span
+                              className="h-1.5 w-1.5 rounded-full"
+                              style={{ background: "currentColor" }}
+                              aria-hidden
+                            />
+                            {revoked ? "Revoked" : "Active"}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <div className="flex items-center justify-end gap-1.5">
+                            {!revoked && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    editingId === key.id
+                                      ? setEditingId(null)
+                                      : startEditing(key)
+                                  }
+                                  className="inline-flex h-7 items-center gap-1.5 rounded border border-line px-2 text-[11.5px] text-muted transition-colors hover:border-line-strong hover:text-foreground"
+                                >
+                                  {editingId === key.id ? (
+                                    <X className="h-3 w-3" strokeWidth={1.75} />
+                                  ) : (
+                                    <Pencil
+                                      className="h-3 w-3"
+                                      strokeWidth={1.75}
+                                    />
+                                  )}
+                                  {editingId === key.id ? "Cancel" : "Edit"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRevoke(key.id)}
+                                  disabled={revoking === key.id}
+                                  className="inline-flex h-7 items-center gap-1.5 rounded border border-line px-2 text-[11.5px] text-danger transition-colors hover:border-danger/40 hover:bg-danger/10 disabled:opacity-50"
+                                >
+                                  <Trash2
+                                    className="h-3 w-3"
+                                    strokeWidth={1.75}
+                                  />
+                                  {revoking === key.id
+                                    ? "Revoking..."
+                                    : "Revoke"}
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                      {editingId === key.id && (
+                        <tr className="border-b border-line bg-background">
+                          <td colSpan={10} className="px-3 py-3">
+                            <div className="flex flex-wrap items-end gap-2">
+                              <label className="w-[160px]">
+                                <span className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+                                  Rate limit / min
+                                </span>
+                                <input
+                                  type="number"
+                                  min={1}
+                                  value={editRateLimit}
+                                  onChange={(event) =>
+                                    setEditRateLimit(event.target.value)
+                                  }
+                                  placeholder="Default (60)"
+                                  className="h-8 w-full rounded border border-line bg-surface px-2.5 font-mono text-[12px] outline-none transition-colors focus:border-line-strong"
+                                />
+                              </label>
+                              <label className="w-[160px]">
+                                <span className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+                                  Daily quota
+                                </span>
+                                <input
+                                  type="number"
+                                  min={1}
+                                  value={editQuota}
+                                  onChange={(event) =>
+                                    setEditQuota(event.target.value)
+                                  }
+                                  placeholder="Default (1000)"
+                                  className="h-8 w-full rounded border border-line bg-surface px-2.5 font-mono text-[12px] outline-none transition-colors focus:border-line-strong"
+                                />
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => handleSaveLimits(key.id)}
+                                disabled={saving}
+                                className="inline-flex h-8 items-center gap-1.5 rounded border border-line bg-foreground px-3 text-[12px] font-medium text-background transition-colors hover:bg-foreground/85 disabled:opacity-50"
+                              >
+                                {saving ? "Saving..." : "Save limits"}
+                              </button>
+                              <span className="pb-2 font-mono text-[11px] text-subtle">
+                                Leave blank to use gateway defaults.
+                              </span>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
                   );
                 })}
                 {!loading && keys.length === 0 && (
                   <tr>
                     <td
-                      colSpan={6}
+                      colSpan={10}
                       className="px-3 py-10 text-center text-[12.5px] text-subtle"
                     >
                       No API keys yet. Create one to authenticate gateway
@@ -316,7 +515,7 @@ export default function ApiKeysPage() {
                 {loading && (
                   <tr>
                     <td
-                      colSpan={6}
+                      colSpan={10}
                       className="px-3 py-10 text-center text-[12.5px] text-subtle"
                     >
                       Loading API keys...

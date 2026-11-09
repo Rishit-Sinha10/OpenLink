@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { METRICS, PERIODS, labelsFor, seriesFor } from "./data";
-import type { MetricKey, PeriodKey } from "./data";
+import type { UsageRange, UsageTimeseries } from "@/lib/api";
+import { METRICS, PERIODS, formatBucketLabel } from "./usage-format";
+import type { MetricKey } from "./usage-format";
 
 const METRIC_ORDER: MetricKey[] = ["requests", "latency", "errors", "tokens"];
 
@@ -31,23 +32,46 @@ function smoothPath(pts: { x: number; y: number }[]) {
   return d;
 }
 
+function valueFor(metric: MetricKey, point: UsageTimeseries["points"][number]) {
+  if (metric === "latency") return point.averageLatencyMs;
+  if (metric === "errors") return point.errors;
+  if (metric === "tokens") return point.totalTokens;
+  return point.requests;
+}
+
 export function ActivityChart({
+  data,
   period,
   onPeriodChange,
+  loading,
 }: {
-  period: PeriodKey;
-  onPeriodChange: (period: PeriodKey) => void;
+  data: UsageTimeseries;
+  period: UsageRange;
+  onPeriodChange: (period: UsageRange) => void;
+  loading: boolean;
 }) {
   const [metric, setMetric] = useState<MetricKey>("requests");
   const [hover, setHover] = useState<number | null>(null);
   const plotRef = useRef<HTMLDivElement>(null);
 
   const cfg = METRICS[metric];
-  const series = useMemo(() => seriesFor(metric, period), [metric, period]);
-  const labels = useMemo(() => labelsFor(period), [period]);
+  const series = useMemo(
+    () => data.points.map((point) => valueFor(metric, point)),
+    [data, metric],
+  );
+  const labels = useMemo(
+    () =>
+      data.points.map((point) =>
+        formatBucketLabel(point.bucketStart, data.range),
+      ),
+    [data],
+  );
   const n = series.length;
 
-  const maxVal = useMemo(() => niceMax(Math.max(...series)), [series]);
+  const maxVal = useMemo(
+    () => niceMax(series.reduce((max, value) => Math.max(max, value), 0)),
+    [series],
+  );
 
   const pts = useMemo(() => {
     return series.map((v, i) => ({
@@ -57,29 +81,40 @@ export function ActivityChart({
   }, [series, maxVal, n]);
 
   const line = useMemo(() => smoothPath(pts), [pts]);
-  const area = useMemo(() => `${line} L 100 100 L 0 100 Z`, [line]);
+  const area = useMemo(
+    () => (line ? `${line} L 100 100 L 0 100 Z` : ""),
+    [line],
+  );
 
   const gridValues = [0, 0.25, 0.5, 0.75, 1].map((f) => maxVal * f);
   const gridY = (f: number) => 4 + f * 88;
 
   function onMove(e: React.PointerEvent) {
     const rect = plotRef.current?.getBoundingClientRect();
-    if (!rect) return;
+    if (!rect || n === 0) return;
     const pct = ((e.clientX - rect.left) / rect.width) * 100;
     const idx = Math.round((pct / 100) * (n - 1));
     setHover(Math.max(0, Math.min(n - 1, idx)));
   }
 
   const hoverPt = hover !== null ? pts[hover] : null;
-  const last = series[n - 1];
-  const avg = Math.round(series.reduce((a, b) => a + b, 0) / n);
-  const peak = Math.max(...series);
+  const last = series[n - 1] ?? 0;
+  const avg =
+    n === 0 ? 0 : Math.round(series.reduce((a, b) => a + b, 0) / n);
+  const peak = series.reduce((max, value) => Math.max(max, value), 0);
 
   return (
     <section className="rounded border border-line bg-surface">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-3.5 md:px-5">
         <div>
-          <h2 className="text-[15px] font-medium tracking-tight">API Activity</h2>
+          <h2 className="flex items-center gap-2 text-[15px] font-medium tracking-tight">
+            API Activity
+            {loading && (
+              <span className="font-mono text-[10px] font-normal text-faint">
+                refreshing
+              </span>
+            )}
+          </h2>
           <p className="mt-0.5 font-mono text-[11px] text-subtle">
             Requests and latency over the selected period.
           </p>
@@ -179,10 +214,7 @@ export function ActivityChart({
               role="img"
               aria-label={`${cfg.label} over the selected period, peak ${cfg.fmt(maxVal)}`}
             >
-              <div
-                className="absolute inset-0 pl-12"
-                aria-hidden
-              >
+              <div className="absolute inset-0 pl-12" aria-hidden>
                 {[0, 0.25, 0.5, 0.75].map((f) => (
                   <div
                     key={f}
@@ -207,34 +239,32 @@ export function ActivityChart({
                   />
                 </svg>
 
-                {hover !== null && (
+                {hover !== null && hoverPt && (
                   <>
                     <div
                       className="absolute bottom-0 top-0 w-px bg-line-strong"
-                      style={{ left: `${pts[hover].x}%` }}
+                      style={{ left: `${hoverPt.x}%` }}
                     />
                     <div
                       className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface shadow-sm"
                       style={{
-                        left: `${pts[hover].x}%`,
-                        top: `${pts[hover].y}%`,
+                        left: `${hoverPt.x}%`,
+                        top: `${hoverPt.y}%`,
                         background: cfg.color,
                       }}
                     />
-                    {hoverPt && (
-                      <div
-                        className="pointer-events-none absolute z-10 -translate-x-1/2 rounded border border-line bg-surface px-2.5 py-1.5 font-mono text-[11px] shadow-[0_8px_24px_rgba(0,0,0,0.10)]"
-                        style={{
-                          top: `${Math.max(hoverPt.y - 7, 2)}%`,
-                          left: `clamp(12%, ${hoverPt.x}%, 88%)`,
-                        }}
-                      >
-                        <span className="text-faint">{labels[hover]}</span>
-                        <span className="ml-2 text-foreground">
-                          {cfg.fmt(series[hover])}
-                        </span>
-                      </div>
-                    )}
+                    <div
+                      className="pointer-events-none absolute z-10 -translate-x-1/2 rounded border border-line bg-surface px-2.5 py-1.5 font-mono text-[11px] shadow-[0_8px_24px_rgba(0,0,0,0.10)]"
+                      style={{
+                        top: `${Math.max(hoverPt.y - 7, 2)}%`,
+                        left: `clamp(12%, ${hoverPt.x}%, 88%)`,
+                      }}
+                    >
+                      <span className="text-faint">{labels[hover]}</span>
+                      <span className="ml-2 text-foreground">
+                        {cfg.fmt(series[hover])}
+                      </span>
+                    </div>
                   </>
                 )}
               </div>
@@ -242,8 +272,8 @@ export function ActivityChart({
           </div>
 
           <div className="flex justify-between pt-1.5 pl-12 pr-1 font-mono text-[10px] text-faint">
-            <span>{labels[0]}</span>
-            <span>{labels[labels.length - 1]}</span>
+            <span>{labels[0] ?? ""}</span>
+            <span>{labels[labels.length - 1] ?? ""}</span>
           </div>
         </div>
       </div>
