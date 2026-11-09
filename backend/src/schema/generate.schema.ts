@@ -1,25 +1,22 @@
 import { z } from "zod";
+
 const promptSchema = z.string().trim().min(1, "Prompt is required");
+const providerSchema = z.string().trim().min(1, "Provider is required");
+
 export const geminiGenerateSchema = z.object({
   prompt: promptSchema,
   provider: z.literal("gemini"),
 });
+
 export const sarvamGenerateSchema = z.object({
   prompt: promptSchema,
   provider: z.literal("sarvam"),
 });
-const mockGenerateSchema = z.object({
+
+export const generateSchema = z.object({
   prompt: promptSchema,
-  provider: z.literal("mock"),
+  provider: providerSchema,
 });
-const defaultGenerateSchema = z.object({
-  prompt: promptSchema,
-  provider: z.undefined().optional(),
-});
-export const generateSchema = z.union([
-  geminiGenerateSchema,
-  sarvamGenerateSchema,
-  mockGenerateSchema,
-  defaultGenerateSchema,
-]);
+
 export type GenerateRequest = z.infer<typeof generateSchema>;
+export type GenerateInput = GenerateRequest;

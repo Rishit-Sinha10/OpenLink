@@ -4,11 +4,8 @@
 **Scope:** Static review of `frontend/app/page.tsx` and the landing page's
 `HeroRequest` and `RequestAccessForm` components, cross-checked against the
 backend API and provider registry.
-
 ## Findings
-
 ### 1. [HIGH] The hero's copy-and-paste API example does not match the API
-
 **Locations:** `frontend/component/landing/hero-request.tsx:6-10`
 
 The sample calls `POST https://api.openlink.dev/v1/chat` with `model: "auto"`

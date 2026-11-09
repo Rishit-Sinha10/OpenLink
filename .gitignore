@@ -15,6 +15,7 @@
 
 # Logs and local tooling
 *.log
+.data/
 .DS_Store
 Thumbs.db
 .vscode/

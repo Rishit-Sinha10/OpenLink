@@ -97,7 +97,8 @@ export const openApiSpec: OpenApiDocument = {
         summary: "Generate text with an AI provider",
         description:
           "Generates text for the given prompt using the requested provider and returns a normalized response " +
-          "containing the provider, the model used, and the generated content.",
+          "containing the provider, the model used, and the generated content. " +
+          "Requires an API key sent as `Authorization: Bearer <key>` or `x-api-key: <key>`.",
         operationId: "generate",
         requestBody: {
           required: true,
@@ -133,6 +134,21 @@ export const openApiSpec: OpenApiDocument = {
                   provider: "sarvam",
                   model: "sarvam-105b",
                   content: "REST is an architectural style for building web services over HTTP.",
+                },
+              },
+            },
+          },
+          "401": {
+            description:
+              "The API key is missing, invalid, or revoked. Authentication is checked before any provider call.",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/ErrorResponse" },
+                example: {
+                  error: {
+                    code: "UNAUTHORIZED",
+                    message: "Missing or invalid API key",
+                  },
                 },
               },
             },
@@ -273,6 +289,8 @@ export const openApiSpec: OpenApiDocument = {
             type: "string",
             enum: [
               "INVALID_REQUEST",
+              "UNAUTHORIZED",
+              "API_KEY_NOT_FOUND",
               "PROVIDER_NOT_SUPPORTED",
               "PROVIDER_AUTH_FAILED",
               "PROVIDER_GENERATION_FAILED",

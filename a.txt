@@ -1,1 +1,0 @@
-bun install @supabase/ssr @supabase/supabase-js clsx tailwind-merge @radix-ui/react-slot  class-variance-authority

@@ -15,9 +15,18 @@ vi.mock("@google/generative-ai", () => ({
   GoogleGenerativeAI: hoisted.GoogleGenerativeAI,
 }));
 
-import { app } from "../app.js";
+import { createApp } from "../app.js";
+import { ApiKeyService } from "../services/api-key.service.js";
+import { InMemoryApiKeyRepository } from "../repositories/api-key.repository.js";
 import { request as httpRequest } from "node:http";
 import type { Server } from "node:http";
+
+const apiKeyService = new ApiKeyService(new InMemoryApiKeyRepository());
+const testApp = createApp({
+  apiKeyService,
+  verifyUser: async () => null,
+});
+let validKey = "";
 
 let server: Server;
 let port: number;
@@ -33,7 +42,10 @@ function post(body: unknown): Promise<{
         port,
         path: "/api/v1/generate",
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${validKey}`,
+        },
       },
       (res) => {
         let data = "";
@@ -53,8 +65,11 @@ function post(body: unknown): Promise<{
 }
 
 beforeAll(async () => {
+  validKey = (
+    await apiKeyService.create("test-user", "integration test key")
+  ).secret;
   await new Promise<void>((resolve) => {
-    server = app.listen(0, resolve);
+    server = testApp.listen(0, resolve);
   });
   port = (server.address() as { port: number }).port;
 });
