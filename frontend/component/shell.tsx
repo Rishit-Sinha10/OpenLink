@@ -12,7 +12,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <Sidebar drawerOpen={drawerOpen} onDrawerChange={setDrawerOpen} />
       <div className="md:pl-64">
         <Topbar onMenuClick={() => setDrawerOpen(true)} />
-        <main className="mx-auto w-full max-w-[1200px] px-4 py-6 md:px-8 md:py-8">
+        <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-5 md:px-8 md:py-8 xl:px-10">
           {children}
         </main>
       </div>

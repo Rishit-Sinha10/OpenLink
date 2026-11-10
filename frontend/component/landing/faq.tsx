@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import Link from "next/link";
 import { SectionHeading } from "./section-heading";
 
 const ITEMS = [
@@ -13,29 +14,29 @@ const ITEMS = [
       "The repository currently includes adapters for Google Gemini and Sarvam. OpenAI, Anthropic, and other providers are not integrated and are not presented as supported.",
   },
   {
-    question: "How does provider routing work?",
+    question: "How does OpenLink authentication work?",
     answer:
-      "Each request names a provider in the body. OpenLink looks that name up in the provider registry and calls the matching adapter. There is no automatic fallback or model auto-routing.",
-  },
-  {
-    question: "How are API errors handled?",
-    answer:
-      "Errors return a stable HTTP status and a JSON envelope with error.code and error.message. Codes cover validation, authentication, rate limits, quotas, unsupported providers, provider failures, and timeouts.",
-  },
-  {
-    question: "Does OpenLink support TypeScript?",
-    answer:
-      "Yes. The gateway is written in TypeScript. The request and response types live in the repository, and the HTTP contract is a plain JSON endpoint that any client can call.",
+      "Send an OpenLink API key with Authorization: Bearer <key> or the x-api-key header. Create and manage keys in the authenticated dashboard, and keep them on your server rather than in browser code.",
   },
   {
     question: "How do I configure provider credentials?",
     answer:
-      "Provider credentials are server-side environment variables: GEMINI_API_KEY for Gemini and SARVAM_API_KEY for Sarvam. Model and base URL overrides are optional environment variables.",
+      "Provider credentials are backend environment variables: GEMINI_API_KEY for Gemini and SARVAM_API_KEY for Sarvam. They are used server-side and are not sent to your application.",
   },
   {
-    question: "Is OpenLink open source?",
+    question: "Can I self-host OpenLink?",
     answer:
-      "Yes. The gateway, frontend, and tests are in a single MIT-licensed repository. You can inspect the implementation, self-host it, open issues, and submit pull requests.",
+      "Yes. The repository is MIT licensed and includes the frontend and backend. Follow the repository setup instructions and configure provider credentials in your backend environment.",
+  },
+  {
+    question: "How are responses and errors normalized?",
+    answer:
+      "Successful requests return provider, model, and content. Errors return an HTTP status and a JSON envelope with error.code and error.message. Request records also capture status, provider, and latency.",
+  },
+  {
+    question: "What is not supported yet?",
+    answer:
+      "Provider selection is explicit: automatic routing, fallback between providers, streaming, and providers beyond Gemini and Sarvam are not implemented. Per-key rate limits and daily quotas are available; billing is not.",
   },
 ];
 
@@ -50,7 +51,7 @@ export function Faq() {
         {ITEMS.map((item, index) => (
           <details
             key={item.question}
-            className="group overflow-hidden rounded-xl border border-line bg-white transition-colors open:border-line-strong"
+            className="group overflow-hidden rounded-lg border border-line bg-white transition-colors open:border-line-strong"
             name="openlink-faq"
             open={index === 0}
           >

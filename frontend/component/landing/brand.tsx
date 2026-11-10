@@ -28,7 +28,15 @@ export function BrandMark({ inverse = false }: { inverse?: boolean }) {
           stroke="currentColor"
           strokeWidth="1.5"
         />
-        <rect x="8" y="8" width="3" height="3" rx="0.8" fill="#234cff" />
+        <rect
+          x="8"
+          y="8"
+          width="3"
+          height="3"
+          rx="0.8"
+          fill="currentColor"
+          fillOpacity="0.55"
+        />
       </svg>
     </span>
   );

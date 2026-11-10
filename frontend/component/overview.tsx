@@ -41,6 +41,7 @@ export function Overview() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
+  const [dataPeriod, setDataPeriod] = useState<UsageRange | null>(null);
   const [selected, setSelected] = useState<RequestRecord | null>(null);
 
   useEffect(() => {
@@ -71,6 +72,7 @@ export function Overview() {
           setSummary(summaryBody);
           setSeries(seriesBody);
           setRequests(requestsBody.requests);
+          setDataPeriod(period);
           setError(null);
         }
       } catch (loadError) {
@@ -94,8 +96,10 @@ export function Overview() {
     };
   }, [period, reloadToken]);
 
-  const chartData =
-    series.range === period ? series : emptySeries(period);
+  const hasCurrentPeriodData = dataPeriod === period;
+  const visibleSummary = hasCurrentPeriodData ? summary : EMPTY_SUMMARY;
+  const chartData = hasCurrentPeriodData ? series : emptySeries(period);
+  const visibleRequests = hasCurrentPeriodData ? requests : [];
 
   return (
     <>
@@ -135,13 +139,28 @@ export function Overview() {
       </PageHeader>
 
       {error && (
-        <p className="mb-4 rounded border border-danger/30 bg-danger/10 px-3 py-2 text-[12.5px] text-danger">
-          {error}
-        </p>
+        <div
+          role="alert"
+          className="mb-5 flex flex-wrap items-center justify-between gap-3 border border-danger/30 bg-danger/5 px-4 py-3"
+        >
+          <p className="text-[13px] text-danger">{error}</p>
+          <button
+            type="button"
+            onClick={() => setReloadToken((value) => value + 1)}
+            className="shrink-0 border border-danger/30 px-3 py-1.5 text-[12px] font-medium text-danger transition-colors hover:bg-danger/5"
+          >
+            Try again
+          </button>
+        </div>
       )}
 
-      <SystemStatus summary={summary} period={period} error={error} />
-      <MetricCards summary={summary} period={period} />
+      <SystemStatus
+        summary={visibleSummary}
+        period={period}
+        error={error}
+        loading={loading}
+      />
+      <MetricCards summary={visibleSummary} period={period} loading={loading} />
       <div className="mt-5">
         <ActivityChart
           data={chartData}
@@ -150,9 +169,13 @@ export function Overview() {
           loading={loading}
         />
       </div>
-      <ProviderHealth providers={summary.byProvider} />
+      <ProviderHealth
+        providers={visibleSummary.byProvider}
+        period={period}
+        loading={loading}
+      />
       <RequestsTable
-        requests={requests}
+        requests={visibleRequests}
         loading={loading}
         onSelect={setSelected}
       />

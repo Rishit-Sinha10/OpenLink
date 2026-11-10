@@ -9,8 +9,10 @@ import { GITHUB_URL } from "@/lib/site";
 import { Brand } from "./brand";
 
 const LINKS = [
+  { label: "Dashboard", href: "#dashboard" },
   { label: "How it works", href: "#how-it-works" },
   { label: "Providers", href: "#providers" },
+  { label: "Quickstart", href: "#quickstart" },
   { label: "Docs", href: "/docs", route: true },
 ];
 
@@ -53,7 +55,7 @@ export function SiteHeader() {
 
         <nav
           aria-label="Main navigation"
-          className="ml-6 hidden items-center gap-0.5 md:flex"
+          className="ml-4 hidden items-center gap-0.5 lg:ml-6 md:flex"
         >
           {LINKS.map((link) =>
             link.route ? (
@@ -74,7 +76,7 @@ export function SiteHeader() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub repository"
-            className="hidden size-8 items-center justify-center rounded-md text-ink-muted transition-colors hover:text-ink md:flex"
+            className="hidden size-8 items-center justify-center rounded-md text-ink-muted transition-colors hover:text-ink lg:flex"
           >
             <GithubMark className="size-4" aria-hidden />
           </a>

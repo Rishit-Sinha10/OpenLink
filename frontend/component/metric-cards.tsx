@@ -10,9 +10,11 @@ function formatCount(value: number): string {
 export function MetricCards({
   summary,
   period,
+  loading = false,
 }: {
   summary: UsageSummary;
   period: UsageRange;
+  loading?: boolean;
 }) {
   const successRate =
     summary.totalRequests === 0
@@ -30,20 +32,23 @@ export function MetricCards({
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <div
+      className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4"
+      aria-busy={loading}
+    >
       {metrics.map((metric) => (
         <div
           key={metric.label}
-          className="rounded border border-line bg-surface p-4"
+          className="min-w-0 border border-line bg-surface p-4 sm:p-5"
         >
-          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-subtle">
             {metric.label}
           </p>
-          <p className="mt-2.5 font-mono text-2xl font-medium leading-none tabular-nums md:text-[28px]">
-            {metric.value}
+          <p className="mt-3 truncate font-mono text-[clamp(1.35rem,2.4vw,1.8rem)] font-medium leading-none tabular-nums tracking-[-0.04em]">
+            {loading ? "—" : metric.value}
           </p>
-          <p className="mt-2.5 font-mono text-[11px] text-faint">
-            {periodLabel(period)}
+          <p className="mt-3 font-mono text-[10px] text-subtle">
+            {loading ? "Updating" : periodLabel(period)}
           </p>
         </div>
       ))}

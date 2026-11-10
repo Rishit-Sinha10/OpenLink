@@ -47,29 +47,27 @@ export const METRICS: Record<
   },
 };
 
-const dateFormatter = new Intl.DateTimeFormat(undefined, {
-  month: "short",
-  day: "numeric",
-});
-
-const timeFormatter = new Intl.DateTimeFormat(undefined, {
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-});
-
 export function formatBucketLabel(iso: string, range: UsageRange): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) {
     return "";
   }
   if (range === "1h" || range === "24h") {
-    return timeFormatter.format(date);
+    return new Intl.DateTimeFormat(undefined, {
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(date);
   }
   if (range === "7d") {
-    return `${dateFormatter.format(date)} ${timeFormatter.format(date)}`;
+    return new Intl.DateTimeFormat(undefined, {
+      weekday: "short",
+      day: "numeric",
+    }).format(date);
   }
-  return dateFormatter.format(date);
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+  }).format(date);
 }
 
 export function formatDateTime(value: string): string {

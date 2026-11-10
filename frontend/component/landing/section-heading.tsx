@@ -23,6 +23,7 @@ export function SectionHeading({
 }) {
   return (
     <div className={`flex max-w-2xl flex-col ${className}`}>
+      {label ? <Eyebrow>{label}</Eyebrow> : null}
       <h2 className="mt-4 text-[clamp(1.9rem,3.4vw,2.9rem)] leading-[1.06] font-semibold tracking-[-0.045em] text-ink">
         {title}
       </h2>

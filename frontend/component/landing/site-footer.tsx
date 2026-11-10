@@ -10,6 +10,7 @@ const COLUMNS: {
     title: "Product",
     links: [
       { label: "Platform", href: "#product" },
+      { label: "Dashboard preview", href: "#dashboard" },
       { label: "How it works", href: "#how-it-works" },
       { label: "Providers", href: "#providers" },
       { label: "Quick start", href: "#quickstart" },
@@ -21,7 +22,7 @@ const COLUMNS: {
       { label: "Documentation", href: "/docs" },
       { label: "Quickstart", href: "/docs/quickstart" },
       { label: "Architecture", href: "/docs/architecture" },
-      { label: "API reference", href: "/docs/reference/chat-completions" },
+      { label: "Unified API", href: "/docs/unified-api" },
     ],
   },
   {
@@ -43,11 +44,11 @@ export function SiteFooter() {
             <div>
               <Brand />
               <p className="mt-4 max-w-xs text-[12.5px] leading-[1.7] text-ink-muted">
-                A unified TypeScript gateway for AI providers. Open source under
-                the MIT license.
+                A developer-first gateway for Gemini and Sarvam. Open source
+                under the MIT license.
               </p>
               <p className="mt-5 font-mono text-[10px] text-ink-faint">
-                One endpoint / Gemini + Sarvam
+                One endpoint / explicit provider selection
               </p>
             </div>
 
@@ -94,7 +95,7 @@ export function SiteFooter() {
             <p>© 2026 OpenLink contributors</p>
             <p className="flex items-center gap-2">
               <span
-                className="size-1.5 rounded-full bg-[#157f4e]"
+                className="size-1.5 rounded-full bg-ink-subtle"
                 aria-hidden
               />
               Built in TypeScript · MIT licensed
