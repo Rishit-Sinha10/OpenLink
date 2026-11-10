@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { FOOTER_LINKS, NAV_SECTIONS } from "./nav";
+import { displayName, initials, useUser } from "@/lib/use-user";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
@@ -12,6 +13,8 @@ function isActive(pathname: string, href: string) {
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const { user, loading } = useUser();
+  const name = displayName(user);
 
   return (
     <div className="flex h-full flex-col">
@@ -20,7 +23,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           href="/dashboard"
           onClick={onNavigate}
           className="flex items-center gap-2.5"
-          aria-label="OpenLink — Overview"
+          aria-label="OpenLink dashboard"
         >
           <span className="flex h-5 w-5 items-center justify-center rounded bg-foreground">
             <span className="font-mono text-[9px] font-semibold tracking-tight text-background">
@@ -111,19 +114,23 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             );
           })}
         </ul>
-        <div className="mt-3 flex items-center gap-2.5 rounded border border-line bg-background px-2.5 py-2.5">
+        <Link
+          href="/dashboard/settings"
+          onClick={onNavigate}
+          className="mt-3 flex items-center gap-2.5 rounded border border-line bg-background px-2.5 py-2.5 transition-colors hover:border-line-strong"
+        >
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-foreground font-mono text-[10px] font-medium text-background">
-            RM
+            {loading ? "\u00b7" : initials(name)}
           </span>
           <span className="min-w-0">
             <span className="block truncate text-[12px] font-medium leading-tight">
-              Ramesh
+              {loading ? "Loading..." : name}
             </span>
             <span className="block truncate font-mono text-[10px] leading-tight text-subtle">
-              Ramesh1234@gmail.com
+              {user?.email ?? "Signed in"}
             </span>
           </span>
-        </div>
+        </Link>
       </div>
     </div>
   );

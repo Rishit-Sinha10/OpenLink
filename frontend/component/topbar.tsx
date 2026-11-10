@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { BookOpen, ChevronRight, GitBranch, Menu, Search } from "lucide-react";
 import { CommandPalette } from "./command-palette";
 import { NAV_SECTIONS } from "./nav";
+import { displayName, initials, useUser } from "@/lib/use-user";
 
 function pageTitle(pathname: string) {
   if (pathname === "/dashboard") return "Overview";
@@ -23,6 +24,8 @@ function pageTitle(pathname: string) {
 export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
   const pathname = usePathname();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const { user, loading } = useUser();
+  const name = displayName(user);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -77,7 +80,7 @@ export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
           </Link>
 
           <Link
-            href="https://github.com/openlink/openlink"
+            href="https://github.com/Rishit-Sinha10/OpenLink"
             target="_blank"
             rel="noopener noreferrer"
             className="hidden h-8 items-center gap-1.5 rounded px-2 text-[12px] text-muted transition-colors hover:bg-neutral-100 hover:text-foreground sm:flex"
@@ -88,11 +91,12 @@ export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
           </Link>
 
           <Link
-            href="/settings"
+            href="/dashboard/settings"
             className="flex h-7 w-7 items-center justify-center rounded-full bg-foreground font-mono text-[10px] font-medium text-background transition-opacity hover:opacity-80"
-            aria-label="User profile"
+            aria-label={`Account settings for ${name}`}
+            title={name}
           >
-            RM
+            {loading ? "\u00b7" : initials(name)}
           </Link>
         </div>
       </header>

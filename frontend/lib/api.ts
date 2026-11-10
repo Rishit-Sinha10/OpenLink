@@ -97,6 +97,35 @@ export interface ApiKeyResponse {
   key: ApiKeyMetadata;
 }
 
+export interface GatewayProvider {
+  id: string;
+  name: string;
+  model: string;
+  configured: boolean;
+  envKey: string;
+}
+
+export interface GatewayModel {
+  id: string;
+  label: string;
+  provider: string;
+  isDefault: boolean;
+}
+
+export interface GatewayConfig {
+  providers: GatewayProvider[];
+  models: GatewayModel[];
+  limits: {
+    defaultRateLimitPerMinute: number;
+    defaultDailyRequestQuota: number;
+  };
+  runtime: {
+    persistence: "postgres" | "file";
+    rateLimitStore: "redis" | "memory";
+    endpoint: string;
+  };
+}
+
 export async function fetchWithSession(
   path: string,
   init: RequestInit = {},

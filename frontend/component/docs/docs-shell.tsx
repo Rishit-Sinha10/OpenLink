@@ -166,7 +166,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
               </kbd>
             </button>
             <a
-              href="https://github.com/openlink/openlink"
+              href="https://github.com/Rishit-Sinha10/OpenLink"
               target="_blank"
               rel="noopener noreferrer"
               className="hidden h-8 items-center gap-1.5 rounded px-2.5 font-mono text-[11.5px] text-subtle transition-colors hover:text-foreground sm:flex"
@@ -183,6 +183,23 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </header>
+
+      <div className="border-b border-warn/30 bg-warn/5">
+        <p className="mx-auto max-w-[1440px] px-4 py-2 font-mono text-[10.5px] leading-relaxed text-warn md:px-6">
+          Beta docs: the shipped API is{" "}
+          <code className="text-foreground">POST /api/v1/generate</code> for{" "}
+          <code className="text-foreground">gemini</code> and{" "}
+          <code className="text-foreground">sarvam</code>. Some pages below
+          describe planned features. See the{" "}
+          <Link
+            href="/#quickstart"
+            className="underline decoration-warn/50 underline-offset-2 hover:text-foreground"
+          >
+            shipped quick start
+          </Link>
+          .
+        </p>
+      </div>
 
       <div className="mx-auto flex w-full max-w-[1440px] flex-1 items-start">
         <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-64 shrink-0 overflow-y-auto border-r border-line py-6 lg:block">
@@ -204,7 +221,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
             openlink · docs
           </span>
           <a
-            href="https://github.com/openlink/openlink"
+            href="https://github.com/Rishit-Sinha10/OpenLink"
             target="_blank"
             rel="noopener noreferrer"
             className="transition-colors hover:text-foreground"

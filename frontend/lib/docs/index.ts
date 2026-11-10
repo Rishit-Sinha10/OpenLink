@@ -106,7 +106,7 @@ export const DOC_TREE: DocTree[] = [
       { label: "FAQ", path: "/docs/faq" },
       {
         label: "GitHub",
-        path: "https://github.com/openlink/openlink",
+        path: "https://github.com/Rishit-Sinha10/OpenLink",
         external: true,
       },
       { label: "Changelog", path: "/docs/changelog" },

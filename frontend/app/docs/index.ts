@@ -95,7 +95,7 @@ export const DOC_TREE: DocTree[] = [
     label: "Resources",
     items: [
       { label: "FAQ", path: "/docs/faq" },
-      { label: "GitHub", path: "https://github.com/openlink/openlink", external: true },
+      { label: "GitHub", path: "https://github.com/Rishit-Sinha10/OpenLink", external: true },
       { label: "Changelog", path: "/docs/changelog" },
     ],
   },
@@ -103,10 +103,30 @@ export const DOC_TREE: DocTree[] = [
 
 const byPath = new Map(DOC_PAGES.map((p) => [p.path, p]));
 
+const API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000"
+).replace(/\/$/, "");
+
+function withBaseUrl(value: unknown): unknown {
+  if (typeof value === "string") {
+    return value.replaceAll("https://api.openlink.dev", API_BASE);
+  }
+  if (Array.isArray(value)) {
+    return value.map(withBaseUrl);
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, entry]) => [key, withBaseUrl(entry)]),
+    );
+  }
+  return value;
+}
+
 export function getDocPage(slug?: string[]) {
   const parts = slug ?? [];
   const path = parts.length === 0 ? "/docs" : `/docs/${parts.join("/")}`;
-  return byPath.get(path) ?? null;
+  const page = byPath.get(path);
+  return page ? (withBaseUrl(page) as typeof page) : null;
 }
 
 export function allPaths() {

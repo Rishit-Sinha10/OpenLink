@@ -50,7 +50,7 @@ export const NAV_SECTIONS: NavSection[] = [
     label: "Observability",
     items: [
       { label: "Logs", href: "/dashboard/logs", icon: ScrollText },
-      { label: "Errors", href: "/dashboard/errors", icon: TriangleAlert, badge: "12" },
+      { label: "Errors", href: "/dashboard/errors", icon: TriangleAlert },
       { label: "Usage", href: "/dashboard/usage", icon: ChartColumn },
     ],
   },
@@ -66,7 +66,7 @@ export const NAV_SECTIONS: NavSection[] = [
 export const FOOTER_LINKS: { label: string; href: string; icon: LucideIcon; external?: boolean }[] = [
   { label: "Website", href: "/", icon: Activity },
   { label: "Documentation", href: "/docs", icon: BookOpen },
-  { label: "GitHub", href: "https://github.com/openlink/openlink", icon: GitBranch, external: true },
+  { label: "GitHub", href: "https://github.com/Rishit-Sinha10/OpenLink", icon: GitBranch, external: true },
   { label: "User Profile", href: "/dashboard/settings", icon: User },
 ];
 
