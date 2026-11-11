@@ -47,9 +47,6 @@ export function SiteFooter() {
                 A developer-first gateway for Gemini and Sarvam. Open source
                 under the MIT license.
               </p>
-              <p className="mt-5 font-mono text-[10px] text-ink-faint">
-                One endpoint / explicit provider selection
-              </p>
             </div>
 
             <nav

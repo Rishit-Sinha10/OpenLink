@@ -15,7 +15,6 @@ export default function ModelsPage() {
 
   useEffect(() => {
     let active = true;
-
     async function load() {
       setLoading(true);
       try {

@@ -19,16 +19,6 @@ const ITEMS = [
       "Send an OpenLink API key with Authorization: Bearer <key> or the x-api-key header. Create and manage keys in the authenticated dashboard, and keep them on your server rather than in browser code.",
   },
   {
-    question: "How do I configure provider credentials?",
-    answer:
-      "Provider credentials are backend environment variables: GEMINI_API_KEY for Gemini and SARVAM_API_KEY for Sarvam. They are used server-side and are not sent to your application.",
-  },
-  {
-    question: "Can I self-host OpenLink?",
-    answer:
-      "Yes. The repository is MIT licensed and includes the frontend and backend. Follow the repository setup instructions and configure provider credentials in your backend environment.",
-  },
-  {
     question: "How are responses and errors normalized?",
     answer:
       "Successful requests return provider, model, and content. Errors return an HTTP status and a JSON envelope with error.code and error.message. Request records also capture status, provider, and latency.",
