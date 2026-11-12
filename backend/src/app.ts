@@ -2,6 +2,7 @@ import express from "express";
 import { createGenerateRouter } from "./routes/unified-api.route.js";
 import { createApiKeyRouter } from "./routes/api-key.route.js";
 import { createUsageRouter } from "./routes/usage.route.js";
+import { createGatewayRouter } from "./routes/gateway.route.js";
 import { docsRouter } from "./docs/docs.route.js";
 import { errorHandler } from "./middleware/errorHandler.middleware.js";
 import { requestId } from "./middleware/requestId.middleware.js";
@@ -18,6 +19,7 @@ import {
   createSupabaseUserVerifier,
   type VerifyUser,
 } from "./services/user-auth.service.js";
+import { getGatewayConfig, positiveInteger } from "./config/gateway.js";
 
 export interface AppDependencies {
   apiKeyService?: ApiKeyService;
@@ -25,16 +27,6 @@ export interface AppDependencies {
   rateLimitService?: RateLimitService;
   verifyUser?: VerifyUser;
 }
-
-const positiveInteger = (
-  value: string | undefined,
-  fallback: number,
-): number => {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed > 0
-    ? Math.floor(parsed)
-    : fallback;
-};
 
 export const createApp = (dependencies: AppDependencies = {}) => {
   const apiKeyService =
@@ -66,16 +58,17 @@ export const createApp = (dependencies: AppDependencies = {}) => {
   app.use(cors());
   app.use(express.json());
   app.use(requestId());
-  app.use(cors());
   app.get("/api/health", (_req, res) => {
+    const config = getGatewayConfig();
     res.json({
       status: "ok",
       message: "OpenLink Backend Is Running Healthy",
-      persistence: process.env.DATABASE_URL?.trim() ? "postgres" : "file",
-      rateLimitStore: process.env.REDIS_URL?.trim() ? "redis" : "memory",
+      persistence: config.runtime.persistence,
+      rateLimitStore: config.runtime.rateLimitStore,
       timestamp: new Date().toISOString(),
     });
   });
+  app.use("/api/gateway", createGatewayRouter(verifyUser));
   app.use(
     "/api/v1",
     createGenerateRouter(apiKeyService, {

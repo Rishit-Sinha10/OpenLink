@@ -1,7 +1,5 @@
 import { Pool, type PoolConfig } from "pg";
-
 let pool: Pool | null = null;
-
 const resolveSsl = (connectionString: string): PoolConfig["ssl"] => {
   const setting = process.env.DATABASE_SSL?.trim().toLowerCase();
   if (setting === "true") {
@@ -15,7 +13,6 @@ const resolveSsl = (connectionString: string): PoolConfig["ssl"] => {
     connectionString.includes("127.0.0.1");
   return isLocal ? undefined : { rejectUnauthorized: false };
 };
-
 export const getDatabasePool = (): Pool => {
   const connectionString = process.env.DATABASE_URL?.trim();
   if (!connectionString) {
@@ -37,7 +34,6 @@ export const getDatabasePool = (): Pool => {
   }
   return pool;
 };
-
 export const closeDatabasePool = async (): Promise<void> => {
   if (pool) {
     const current = pool;

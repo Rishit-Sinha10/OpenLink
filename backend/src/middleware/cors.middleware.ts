@@ -1,19 +1,28 @@
 import type { RequestHandler } from "express";
 
+const parseOrigins = (): string[] => {
+  const raw = process.env.CORS_ORIGIN?.trim();
+  if (!raw) {
+    return ["*"];
+  }
+  return raw
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+};
+
 export const cors = (): RequestHandler => {
   return (req, res, next) => {
-    const configured = (process.env.CORS_ORIGIN ?? "*")
-      .split(",")
-      .map((origin) => origin.trim())
-      .filter(Boolean);
+    const configured = parseOrigins();
     const requestOrigin = req.header("origin");
-    let allowOrigin = "*";
-    if (!configured.includes("*")) {
-      allowOrigin =
-        requestOrigin && configured.includes(requestOrigin)
-          ? requestOrigin
-          : configured[0] ?? "";
+    let allowOrigin: string | null = null;
+
+    if (configured.includes("*")) {
+      allowOrigin = requestOrigin ?? "*";
+    } else if (requestOrigin && configured.includes(requestOrigin)) {
+      allowOrigin = requestOrigin;
     }
+
     if (allowOrigin) {
       res.setHeader("Access-Control-Allow-Origin", allowOrigin);
       res.setHeader("Vary", "Origin");

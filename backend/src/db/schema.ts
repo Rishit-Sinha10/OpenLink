@@ -12,10 +12,8 @@ create table if not exists api_keys (
   last_used_at timestamptz,
   revoked_at timestamptz
 );
-
 create index if not exists api_keys_user_id_idx on api_keys (user_id);
 create unique index if not exists api_keys_key_hash_idx on api_keys (key_hash);
-
 create table if not exists usage_records (
   request_id text primary key,
   user_id text not null,
@@ -29,7 +27,6 @@ create table if not exists usage_records (
   total_tokens integer,
   created_at timestamptz not null
 );
-
 create index if not exists usage_records_user_created_idx
   on usage_records (user_id, created_at desc);
 create index if not exists usage_records_api_key_created_idx
