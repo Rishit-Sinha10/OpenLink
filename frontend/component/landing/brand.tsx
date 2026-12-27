@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OpenLinkMark } from "@/lib/icons";
 export function Brand({
   inverse = false,
   className = "",
@@ -12,8 +13,9 @@ export function Brand({
       aria-label="OpenLink home"
       className={`group inline-flex items-center gap-2.5 ${className}`}
     >
+      <OpenLinkMark />
       <span
-        className={`text-[16px] font-semibold tracking-[-0.03em] ${
+        className={`text-sm font-semibold tracking-[-0.035em] ${
           inverse ? "text-white" : "text-ink"
         }`}
       >

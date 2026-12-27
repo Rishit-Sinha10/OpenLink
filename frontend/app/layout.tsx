@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Lora } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/utils/supabase/auth";
 const inter = Inter({
@@ -10,6 +10,12 @@ const inter = Inter({
 const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
   subsets: ["latin"],
+  display: "swap",
+});
+const lora = Lora({
+  variable: "--font-lora",
+  subsets: ["latin"],
+  weight: "400",
   display: "swap",
 });
 const SITE_URL =
@@ -25,6 +31,10 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: "OpenLink",
+  icons: {
+    icon: "/favicon.ico",
+    shortcut: "/favicon.ico",
+  },
   authors: [
     {
       name: "OpenLink contributors",
@@ -75,7 +85,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrains.variable}`}
+      className={`${inter.variable} ${jetbrains.variable} ${lora.variable}`}
     >
       <body>
         <AuthProvider>{children}</AuthProvider>

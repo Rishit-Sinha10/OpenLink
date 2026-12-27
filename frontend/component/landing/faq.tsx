@@ -32,39 +32,70 @@ const ITEMS = [
 
 export function Faq() {
   return (
-    <section id="faq" className="flex w-full min-w-0 flex-col gap-8">
-      <SectionHeading
-        title="Good to know before you integrate."
-        body="Straight answers about supported providers, request handling, and running OpenLink."
-      />
-      <div className="grid gap-3">
-        {ITEMS.map((item, index) => (
-          <details
-            key={item.question}
-            className="group overflow-hidden rounded-lg border border-line bg-white transition-colors open:border-line-strong"
-            name="openlink-faq"
-            open={index === 0}
+    <section id="faq" aria-labelledby="faq-heading" className="w-full min-w-0">
+      <div className="grid items-start gap-10 lg:grid-cols-[0.85fr_1.5fr] lg:gap-20">
+        {/* Section heading */}
+        <div className="space-y-4">
+          <SectionHeading
+            title="Frequently asked questions"
+            body=" Everything you need to know before integrating OpenLink into your
+            application."
+          ></SectionHeading>
+
+          <a
+            href="/docs"
+            className="group inline-flex items-center gap-2 pt-2 text-sm font-medium text-ink transition-colors hover:text-ink-muted"
           >
-            <summary className="flex cursor-pointer list-none items-start justify-between gap-6 px-5 py-4.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand [&::-webkit-details-marker]:hidden sm:px-6">
-              <span className="flex gap-4">
-                <span className="mt-0.5 font-mono text-[10px] text-ink-faint">
-                  0{index + 1}
+            Explore documentation
+            <span
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover:translate-x-1"
+            >
+              →
+            </span>
+          </a>
+        </div>
+
+        {/* FAQ accordion */}
+        <div className="divide-y divide-line border-y border-line">
+          {ITEMS.map((item, index) => (
+            <details
+              key={item.question}
+              name="openlink-faq"
+              open={index === 0}
+              className="group transition-colors duration-200"
+            >
+              <summary className="grid cursor-pointer list-none grid-cols-[1.5rem_1fr_1.25rem] items-center gap-3 py-5 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:gap-4 sm:py-6 [&::-webkit-details-marker]:hidden">
+                {/* Index */}
+                <span
+                  aria-hidden="true"
+                  className="font-mono text-[11px] tabular-nums text-ink-faint transition-colors group-open:text-ink"
+                >
+                  {String(index + 1).padStart(2, "0")}
                 </span>
-                <span className="text-[14.5px] font-semibold tracking-[-0.015em] text-ink">
+
+                {/* Question */}
+                <span className="text-[15px] font-medium tracking-[-0.025em] text-ink-muted transition-colors duration-200 group-open:text-ink group-hover:text-ink sm:text-base">
                   {item.question}
                 </span>
-              </span>
-              <Plus
-                className="mt-0.5 size-4 shrink-0 text-ink-subtle transition-transform duration-200 group-open:rotate-45"
-                strokeWidth={1.75}
-                aria-hidden
-              />
-            </summary>
-            <p className="max-w-2xl pr-10 pb-5 pl-[46px] text-[13.5px] leading-[1.75] text-ink-muted sm:pl-[54px]">
-              {item.answer}
-            </p>
-          </details>
-        ))}
+
+                {/* Toggle icon */}
+                <Plus
+                  aria-hidden="true"
+                  strokeWidth={1.5}
+                  className="size-[18px] text-ink-subtle transition-all duration-300 ease-in-out group-open:rotate-45 group-open:text-ink group-hover:text-ink motion-reduce:transition-none"
+                />
+              </summary>
+
+              {/* Answer */}
+              <div className="pr-8 pb-6 pl-9 sm:pr-10 sm:pl-10">
+                <p className="max-w-xl text-[14px] leading-7 text-pretty text-ink-muted">
+                  {item.answer}
+                </p>
+              </div>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   );

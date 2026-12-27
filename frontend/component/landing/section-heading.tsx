@@ -11,26 +11,26 @@ export function Eyebrow({ children }: { children: ReactNode }) {
   );
 }
 export function SectionHeading({
-  label,
   title,
   body,
   className = "",
 }: {
-  label?: string;
   title: ReactNode;
   body?: ReactNode;
   className?: string;
 }) {
   return (
-    <div className={`flex max-w-6xl flex-col ${className}`}>
-      <h2 className="mt-4 text-[clamp(1.9rem,3.4vw,2.9rem)] leading-[1.06] font-semibold tracking-[-0.045em] text-ink">
+    <div className={`flex w-full flex-col ${className}`}>
+      {/* Heading */}
+      <h2 className="max-w-3xl text-[clamp(1.875rem,3.5vw,3rem)] leading-[1.08] text-balance text-ink font-lora">
         {title}
       </h2>
-      {body ? (
-        <p className="mt-4 max-w-2xl text-[12px] leading-snug text-ink-muted text-pretty">
+      {/* Description */}
+      {body && (
+        <p className="mt-3 max-w-2xl text-[15px] leading-[1.65] font-normal tracking-[-0.015em] text-balance text-ink-muted sm:mt-4 sm:text-[17px]">
           {body}
         </p>
-      ) : null}
+      )}
     </div>
   );
 }
