@@ -58,7 +58,7 @@ export function RequestFlow() {
       className="w-full min-w-0 scroll-mt-24"
     >
       <SectionHeading
-        title="Five steps."
+        title="Five steps"
         body="Follow a request from your application to an AI provider and back through OpenLink."
       />
 

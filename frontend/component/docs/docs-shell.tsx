@@ -4,10 +4,19 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight, GitBranch, Menu, Search, X } from "lucide-react";
+import {
+  ChevronRight,
+  GitBranch,
+  Menu,
+  Search,
+  X,
+  ArrowUpRight,
+} from "lucide-react";
 import { DOC_TREE } from "@/app/docs/index";
 import { DocsPalette } from "./docs-palette";
-
+import { Brand } from "../landing/brand";
+import { GitHubMark } from "@/lib/icons";
+import { GITHUB_ISSUES_URL, GITHUB_URL } from "@/lib/site";
 function SidebarBody({
   pathname,
   collapsed,
@@ -138,33 +147,10 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
             <Menu className="h-5 w-5" strokeWidth={1.75} />
           </button>
 
-          <Link
-            href="/"
-            className="flex items-center gap-1 font-mono text-[13px] font-medium tracking-tight"
-          >
-            <span className="select-none text-faint" aria-hidden>
-              {">"}
-            </span>
-            openlink
-            <span className="text-line-strong">/</span>
-            <span className="hidden sm:inline">docs</span>
-          </Link>
+          <Brand />
+          <span className="hidden sm:inline">docs</span>
 
           <div className="ml-auto flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setPaletteOpen(true)}
-              className="flex h-8 w-8 items-center justify-center gap-2 rounded border border-line bg-surface text-faint transition-colors hover:border-line-strong hover:text-subtle md:w-48 md:justify-start md:px-2.5"
-              aria-label="Search documentation"
-            >
-              <Search className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-              <span className="hidden font-mono text-[11.5px] md:inline">
-                Search…
-              </span>
-              <kbd className="ml-auto hidden rounded border border-line px-1 py-px font-mono text-[9.5px] md:inline">
-                ⌘K
-              </kbd>
-            </button>
             <a
               href="https://github.com/Rishit-Sinha10/OpenLink"
               target="_blank"
@@ -184,23 +170,6 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <div className="border-b border-warn/30 bg-warn/5">
-        <p className="mx-auto max-w-[1440px] px-4 py-2 font-mono text-[10.5px] leading-relaxed text-warn md:px-6">
-          Beta docs: the shipped API is{" "}
-          <code className="text-foreground">POST /api/v1/generate</code> for{" "}
-          <code className="text-foreground">gemini</code> and{" "}
-          <code className="text-foreground">sarvam</code>. Some pages below
-          describe planned features. See the{" "}
-          <Link
-            href="/#quickstart"
-            className="underline decoration-warn/50 underline-offset-2 hover:text-foreground"
-          >
-            shipped quick start
-          </Link>
-          .
-        </p>
-      </div>
-
       <div className="mx-auto flex w-full max-w-[1440px] flex-1 items-start">
         <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-64 shrink-0 overflow-y-auto border-r border-line py-6 lg:block">
           <SidebarBody
@@ -213,21 +182,33 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <footer className="border-t border-line">
-        <div className="mx-auto flex h-12 max-w-[1440px] items-center justify-between px-4 font-mono text-[11px] text-faint md:px-6">
-          <span>
-            <span className="select-none" aria-hidden>
-              {">"}
-            </span>{" "}
-            openlink · docs
-          </span>
-          <a
-            href="https://github.com/Rishit-Sinha10/OpenLink"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-foreground"
+        <div className="mx-auto flex min-h-12 max-w-[1440px] flex-wrap items-center justify-between gap-x-2 px-4 py-1 md:px-6">
+          <Brand className="min-h-11" />
+
+          <nav
+            aria-label="Documentation footer"
+            className="flex items-center gap-1 text-subtle sm:gap-3"
           >
-            report an issue ↗
-          </a>
+            <a
+              href={`${GITHUB_ISSUES_URL}/new`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-1 rounded-sm font-mono text-xs transition-colors hover:text-foreground"
+            >
+              Report an issue
+              <ArrowUpRight className="size-3.5" aria-hidden />
+            </a>
+
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="OpenLink on GitHub"
+              className="inline-flex size-11 items-center justify-center rounded-md transition-colors hover:bg-elevated hover:text-foreground"
+            >
+              <GitHubMark />
+            </a>
+          </nav>
         </div>
       </footer>
 

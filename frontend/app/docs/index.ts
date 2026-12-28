@@ -20,7 +20,7 @@ import {
   DOC_RATE_LIMITS,
   DOC_WEBHOOKS,
 } from "./guides";
-import { DOC_SDK_TYPESCRIPT, DOC_SDK_JAVASCRIPT, DOC_FAQ, DOC_CHANGELOG } from "./sdk";
+import { DOC_FAQ, DOC_CHANGELOG } from "./sdk";
 
 export const DOC_PAGES: DocPage[] = [
   DOC_OVERVIEW,
@@ -40,8 +40,6 @@ export const DOC_PAGES: DocPage[] = [
   DOC_RETRIES,
   DOC_RATE_LIMITS,
   DOC_WEBHOOKS,
-  DOC_SDK_TYPESCRIPT,
-  DOC_SDK_JAVASCRIPT,
   DOC_FAQ,
   DOC_CHANGELOG,
 ];
@@ -85,17 +83,14 @@ export const DOC_TREE: DocTree[] = [
     ],
   },
   {
-    label: "SDK",
-    items: [
-      { label: "TypeScript", path: "/docs/sdk/typescript" },
-      { label: "JavaScript", path: "/docs/sdk/javascript" },
-    ],
-  },
-  {
     label: "Resources",
     items: [
       { label: "FAQ", path: "/docs/faq" },
-      { label: "GitHub", path: "https://github.com/Rishit-Sinha10/OpenLink", external: true },
+      {
+        label: "GitHub",
+        path: "https://github.com/Rishit-Sinha10/OpenLink",
+        external: true,
+      },
       { label: "Changelog", path: "/docs/changelog" },
     ],
   },
@@ -131,7 +126,10 @@ export function getDocPage(slug?: string[]) {
 
 export function allPaths() {
   return DOC_PAGES.map((p) => {
-    const segments = p.path.replace(/^\/docs/, "").split("/").filter(Boolean);
+    const segments = p.path
+      .replace(/^\/docs/, "")
+      .split("/")
+      .filter(Boolean);
     return { slug: segments };
   });
 }

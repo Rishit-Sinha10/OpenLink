@@ -16,53 +16,9 @@ export const DOC_OVERVIEW: DocPage = {
           t: "p",
           text: "OpenLink is a unified AI gateway. Claude, Gemini, and Sarvam speak different SDKs, different schemas, and different dialects of JSON. OpenLink sits in front of all of them and exposes **one endpoint, one key, and one response shape** that your code targets once.",
         },
-        { t: "p", text: "Your application keeps talking to a single API. Which provider answers is a decision the gateway makes — on latency, availability, cost, and language — decided per request, not per release." },
-      ],
-    },
-    {
-      label: "Installation",
-      blocks: [
-        {
-          t: "code",
-          lang: "bash",
-          file: "terminal",
-          code: `npm install @openlink/sdk`,
-        },
         {
           t: "p",
-          text: "The SDK is in private beta. Once you have a key, it installs like any other package and needs no further configuration beyond the key itself.",
-        },
-      ],
-    },
-    {
-      label: "Minimal API example",
-      blocks: [
-        {
-          t: "code",
-          lang: "ts",
-          file: "index.ts",
-          code: `import { OpenLink } from "@openlink/sdk";
-
-const client = new OpenLink({
-  apiKey: process.env.OPENLINK_API_KEY,
-});
-
-const response = await client.chat({
-  provider: "anthropic",
-  model: "claude",
-  messages: [
-    {
-      role: "user",
-      content: "Hello OpenLink",
-    },
-  ],
-});
-
-console.log(response.choices[0].message.content);`,
-        },
-        {
-          t: "p",
-          text: "That is the whole interface: an api key, an array of messages, an answer. The `provider` field is how you hint where the request goes — omit it and the gateway routes automatically.",
+          text: "Your application keeps talking to a single API. Which provider answers is a decision the gateway makes — on latency, availability, cost, and language — decided per request, not per release.",
         },
       ],
     },
@@ -85,11 +41,10 @@ console.log(response.choices[0].message.content);`,
       blocks: [
         {
           t: "table",
-          head: ["Provider", "Model", "Region", "What it's good at"],
+          head: ["Provider", "Model"],
           rows: [
-            ["Anthropic", "Claude", "us", "Careful general reasoning"],
-            ["Google", "Gemini", "global", "Long context, multimodal"],
-            ["Sarvam", "Sarvam AI", "in-1", "Hindi and 22 more Indian languages, speech"],
+            ["Google", "Gemini"],
+            ["Sarvam", "Sarvam AI"],
           ],
         },
         {
@@ -105,7 +60,7 @@ console.log(response.choices[0].message.content);`,
           t: "callout",
           tone: "note",
           title: "Scope",
-          text: "This docs site documents the v1 interface as it exists today, plus the near-term roadmap we commit to. Anything marked \"planned\" is not shipped yet.",
+          text: 'This docs site documents the v1 interface as it exists today, plus the near-term roadmap we commit to. Anything marked "planned" is not shipped yet.',
         },
       ],
     },
@@ -117,23 +72,12 @@ export const DOC_QUICKSTART: DocPage = {
   group: "Introduction",
   label: "Quickstart",
   title: "Quickstart",
-  excerpt: "Install the SDK, grab a key, and make your first request in about five minutes.",
+  excerpt:
+    "Create An Api Key From the Openlink, grab a key, and make your first request in about five minutes.",
   keywords: ["install", "first request", "key", "hello world", "try"],
   sections: [
     {
-      label: "1. Install the SDK",
-      blocks: [
-        {
-          t: "code",
-          lang: "bash",
-          file: "terminal",
-          code: `npm install @openlink/sdk`,
-        },
-        { t: "p", text: "The SDK supports Node 18 and later, and ships its own type definitions for TypeScript." },
-      ],
-    },
-    {
-      label: "2. Get an API key",
+      label: "1. Get An API Key From the OpenLink",
       blocks: [
         {
           t: "p",
@@ -154,34 +98,44 @@ export const DOC_QUICKSTART: DocPage = {
       ],
     },
     {
-      label: "3. Make your first request",
+      label: "2. Make your first request",
       blocks: [
         {
           t: "code",
           lang: "ts",
           file: "chat.ts",
-          code: `import { OpenLink } from "@openlink/sdk";
+          code: `const response = await fetch(
+  "https://open-link-six.vercel.app/api/v1/generate",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: \`Bearer \${process.env.OPENLINK_API_KEY}\`,
+    },
+    body: JSON.stringify({
+      provider: "gemini",
+      model:\"\${proces.env.OPENLINK_API_MODEL_NAME}\"
+      prompt: "What is the capital of India?",
+    }),
+  }
+);
 
-const client = new OpenLink({
-  apiKey: process.env.OPENLINK_API_KEY,
-});
+const data = await response.json();
 
-const response = await client.chat({
-  messages: [
-    { role: "user", content: "What is the capital of India?" },
-  ],
-});
+if (!response.ok) {
+  throw new Error(data.error?.message ?? \`HTTP \${response.status}\`);
+}
 
-console.log(response.choices[0].message.content);`,
+console.log(data.content);`,
         },
         {
           t: "p",
-          text: "Run it: `npx tsx chat.ts`. No provider is named — the gateway routes the request itself.",
+          text: "Run the file using `bun run chat.ts`. To switch providers, simply change `gemini` to `sarvam`.",
         },
       ],
     },
     {
-      label: "4. Read the response",
+      label: "3. Read the response",
       blocks: [
         {
           t: "code",
@@ -204,7 +158,11 @@ console.log(response.choices[0].message.content);`,
         },
         {
           t: "ul",
-          items: ["`model` and `provider` tell you who answered.", "`usage` is token counts across the whole request, whichever provider served it.", "The shape is stable across every provider."],
+          items: [
+            "`model` and `provider` tell you who answered.",
+            "`usage` is token counts across the whole request, whichever provider served it.",
+            "The shape is stable across every provider.",
+          ],
         },
       ],
     },
@@ -213,7 +171,11 @@ console.log(response.choices[0].message.content);`,
       blocks: [
         {
           t: "ul",
-          items: ["Send requests in real time with [Streaming](/docs/streaming).", "Understand [how requests are routed](/docs/architecture).", "Read the [Chat Completions reference](/docs/reference/chat-completions)."],
+          items: [
+            "Send requests in real time with [Streaming](/docs/streaming).",
+            "Understand [how requests are routed](/docs/architecture).",
+            "Read the [Chat Completions reference](/docs/reference/chat-completions).",
+          ],
         },
       ],
     },
@@ -225,7 +187,8 @@ export const DOC_ARCHITECTURE: DocPage = {
   group: "Introduction",
   label: "Architecture",
   title: "Architecture",
-  excerpt: "What sits between your application and the models it calls — and why.",
+  excerpt:
+    "What sits between your application and the models it calls — and why.",
   keywords: ["how it works", "gateway", "diagram", "routing", "east-west"],
   sections: [
     {
@@ -240,23 +203,6 @@ export const DOC_ARCHITECTURE: DocPage = {
     {
       label: "Where OpenLink sits",
       blocks: [
-        {
-          t: "code",
-          lang: "text",
-          file: "topology",
-          code: `your application
-      │   HTTPS /v1/chat   (one key)
-      ▼
-┌───────────────────────────────┐
-│   OPENLINK GATEWAY · in-1     │
-│   route → normalize → retry   │
-└──────────┬─────────┬──────────┘
-           │         │
-      ┌────┴──┐  ┌───┴────┐ ┌──────────┐
-      │claude │  │ gemini │ │ sarvam   │
-      │ antrp │  │ google │ │ in-1     │
-      └───────┘  └────────┘ └──────────┘`,
-        },
         {
           t: "p",
           text: "The gateway talks provider SDKs on the south side so your application never has to. It also terminates and re-issues every request, which is what makes per-request routing possible.",
@@ -274,11 +220,9 @@ export const DOC_ARCHITECTURE: DocPage = {
           t: "code",
           lang: "bash",
           file: "terminal",
-          code: `$ curl https://api.openlink.dev/v1/chat \\
+          code: `$ curl https://open-link-six.vercel.app/v1/chat \\
     -H "Authorization: Bearer $OPENLINK_API_KEY" \\
-    -d '{"messages":[{"role":"user","content":"नमस्ते!"}]}'
-
-→ 200 OK   sarvam    in-1   511 ms   ₹0.0021`,
+    -d '{"messages":[{"role":"user","content":"नमस्ते!"}]}'`,
         },
       ],
     },

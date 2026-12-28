@@ -68,7 +68,7 @@ export function WhyOpenLink() {
       <div className="mx-auto border-white/[0.08] pb-8 [--inset:clamp(0.875rem,2.5vw,1.75rem)] md:pb-12">
         <header className="flex items-center justify-between gap-3 px-(--inset) pt-10 pb-7 md:pt-14 md:pb-10">
           <SectionHeading
-            title="One gateway. Multiple providers."
+            title="One gateway Multiple providers"
             body="Switch between AI providers without rewriting your application. One API key, one request format, and consistent responses."
           />
           {animated && (

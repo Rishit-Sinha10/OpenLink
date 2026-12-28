@@ -41,12 +41,12 @@ export const DOC_ADD_PROVIDER: DocPage = {
           t: "code",
           lang: "bash",
           file: "terminal",
-          code: `curl https://api.openlink.dev/v1/providers \\
+          code: `curl https://open-link-six.dev/v1/providers \\
     -H "Authorization: Bearer $OPENLINK_API_KEY"`,
         },
         {
           t: "p",
-          text: "The enabled provider now appears in the list, and requests with `\"provider\": \"Sarvam\"` or `\"model\": \"sarvam\"` will start routing to it.",
+          text: 'The enabled provider now appears in the list, and requests with `"provider": "Sarvam"` or `"model": "sarvam"` will start routing to it.',
         },
       ],
     },
@@ -62,7 +62,7 @@ export const DOC_ADD_PROVIDER: DocPage = {
   messages: [{ role: "user", content: "रेसिपी बताइए" }],
 });
 
-console.log(response.provider); // "sarvam"`,
+console.log(response.provider);`,
         },
       ],
     },
@@ -83,7 +83,8 @@ export const DOC_STREAMING: DocPage = {
   group: "Guides",
   label: "Streaming",
   title: "Streaming",
-  excerpt: "Stream tokens as they are generated, for a chat experience that feels instant.",
+  excerpt:
+    "Stream tokens as they are generated, for a chat experience that feels instant.",
   keywords: ["sse", "stream", "chunk", "abort", "tokens"],
   sections: [
     {
@@ -124,7 +125,7 @@ console.log(chunk.usage); // final cumulative usage`,
           t: "code",
           lang: "json",
           code: `data: { "id":"chatcmpl_01J8R2aKq...", "object":"chat.completion.chunk",
-  "provider":"anthropic", "model":"claude",
+  "provider":"Google", "model":"gemini-3.6-flash",
   "choices":[{ "index":0, "delta":{ "content":" routers" },
   "finish_reason":null }] }
 
@@ -165,7 +166,11 @@ controller.abort();`,
       blocks: [
         {
           t: "ul",
-          items: ["Streams have the same rate limits as non-streaming calls — each stream counts as one request.", "`max_tokens` still caps a streamed completion.", "Temperature and provider selection work exactly as in non-streaming mode."],
+          items: [
+            "Streams have the same rate limits as non-streaming calls — each stream counts as one request.",
+            "`max_tokens` still caps a streamed completion.",
+            "Temperature and provider selection work exactly as in non-streaming mode.",
+          ],
         },
       ],
     },
@@ -177,7 +182,8 @@ export const DOC_RETRIES: DocPage = {
   group: "Guides",
   label: "Retries",
   title: "Retries",
-  excerpt: "What the gateway retries for you, and how to replay safely on your side.",
+  excerpt:
+    "What the gateway retries for you, and how to replay safely on your side.",
   keywords: ["retry", "backoff", "retryable", "timeout", "attempts"],
   sections: [
     {
@@ -196,10 +202,22 @@ export const DOC_RETRIES: DocPage = {
           t: "table",
           head: ["Situation", "Handling"],
           rows: [
-            ["Provider 429 / rate limit", "Retry with exponential backoff, up to 2 attempts"],
-            ["Provider 5xx or gateway timeout", "Retry once on a different regional edge if available"],
-            ["Timeout while waiting for the first token", "Fail fast with a retryable error"],
-            ["Your request body invalid", "Never retried — a 422 comes straight back"],
+            [
+              "Provider 429 / rate limit",
+              "Retry with exponential backoff, up to 2 attempts",
+            ],
+            [
+              "Provider 5xx or gateway timeout",
+              "Retry once on a different regional edge if available",
+            ],
+            [
+              "Timeout while waiting for the first token",
+              "Fail fast with a retryable error",
+            ],
+            [
+              "Your request body invalid",
+              "Never retried — a 422 comes straight back",
+            ],
           ],
         },
         {
@@ -219,7 +237,7 @@ export const DOC_RETRIES: DocPage = {
           t: "callout",
           tone: "warn",
           title: "Forced providers skip fallback",
-          text: "If you force `provider: \"anthropic\"`, requests never fall back to another provider — the failure surfaces instead.",
+          text: 'If you force `provider: "anthropic"`, requests never fall back to another provider — the failure surfaces instead.',
         },
       ],
     },
@@ -264,7 +282,8 @@ export const DOC_RATE_LIMITS: DocPage = {
   group: "Guides",
   label: "Rate Limits",
   title: "Rate Limits",
-  excerpt: "Per-key request and token limits, and how to respond when you hit one.",
+  excerpt:
+    "Per-key request and token limits, and how to respond when you hit one.",
   keywords: ["429", "throttle", "quota", "limits", "ratelimit", "retry-after"],
   sections: [
     {
@@ -341,7 +360,11 @@ export const DOC_RATE_LIMITS: DocPage = {
       blocks: [
         {
           t: "ul",
-          items: ["Token limits are shared across streaming and non-streaming calls.", "Streaming consumes tokens as they are generated.", "429s are retryable — the [Retries guide](/docs/retries) shows the pattern."],
+          items: [
+            "Token limits are shared across streaming and non-streaming calls.",
+            "Streaming consumes tokens as they are generated.",
+            "429s are retryable — the [Retries guide](/docs/retries) shows the pattern.",
+          ],
         },
       ],
     },
@@ -379,7 +402,10 @@ export const DOC_WEBHOOKS: DocPage = {
           head: ["Event", "Fires when"],
           rows: [
             ["invoice.created", "A spending snapshot is finalized for a key."],
-            ["provider.status_changed", "A provider enters or exits degradation."],
+            [
+              "provider.status_changed",
+              "A provider enters or exits degradation.",
+            ],
             ["key.revoked", "An API key is revoked."],
             ["key.nearing_limit", "A key crosses 80% of its monthly budget."],
           ],
@@ -415,7 +441,11 @@ function verify(req, secret) {
       blocks: [
         {
           t: "ul",
-          items: ["Deliveries retry with backoff until a 2xx, for up to 24 hours.", "Payloads are idempotent — the `event.id` field dedupes.", "Acknowledgements should be a plain 200; slower work happens off the request path."],
+          items: [
+            "Deliveries retry with backoff until a 2xx, for up to 24 hours.",
+            "Payloads are idempotent — the `event.id` field dedupes.",
+            "Acknowledgements should be a plain 200; slower work happens off the request path.",
+          ],
         },
       ],
     },

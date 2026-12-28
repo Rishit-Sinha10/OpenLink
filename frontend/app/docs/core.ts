@@ -5,15 +5,16 @@ export const DOC_PROVIDERS: DocPage = {
   group: "Core Concepts",
   label: "Providers",
   title: "Providers",
-  excerpt: "The providers OpenLink can route to, and how to know which one answered.",
-  keywords: ["anthropic", "google", "sarvam", "claude", "gemini", "provider ids"],
+  excerpt:
+    "The providers OpenLink can route to, and how to know which one answered.",
+  keywords: ["google", "sarvam", "gemini", "provider ids"],
   sections: [
     {
       label: "",
       blocks: [
         {
           t: "p",
-          text: "A provider is a company whose models the gateway can call on your behalf — Anthropic, Google, Sarvam. Applications never talk to providers directly; they talk to OpenLink, and the gateway talks to whichever provider serves a given request.",
+          text: "A provider is a company whose models the gateway can call on your behalf — Google, Sarvam. Applications never talk to providers directly; they talk to OpenLink, and the gateway talks to whichever provider serves a given request.",
         },
       ],
     },
@@ -22,14 +23,16 @@ export const DOC_PROVIDERS: DocPage = {
       blocks: [
         {
           t: "table",
-          head: ["Provider", "ID", "Region", "Availability"],
+          head: ["Provider", "ID"],
           rows: [
-            ["Anthropic", "anthropic", "us", "Operational"],
-            ["Google", "google", "global", "Operational"],
-            ["Sarvam", "sarvam", "in-1", "Operational"],
+            ["Google", "google-gemini-3.6-flash"],
+            ["Sarvam", "Sarvam 105B"],
           ],
         },
-        { t: "p", text: "Use the ID whenever the API needs a provider — the `provider` request field, the `x-openlink-provider` header, or in dashboard filters." },
+        {
+          t: "p",
+          text: "Use the ID whenever the API needs a provider — the `provider` request field, the `x-openlink-provider` header, or in dashboard filters.",
+        },
       ],
     },
     {
@@ -39,7 +42,7 @@ export const DOC_PROVIDERS: DocPage = {
           t: "code",
           lang: "bash",
           file: "terminal",
-          code: `curl https://api.openlink.dev/v1/providers \\
+          code: `curl https://open-link-six.vercel.app/v1/providers \\
     -H "Authorization: Bearer $OPENLINK_API_KEY"`,
         },
         {
@@ -49,16 +52,12 @@ export const DOC_PROVIDERS: DocPage = {
   "object": "list",
   "data": [
     {
-      "id": "anthropic",
-      "name": "Anthropic",
-      "status": "operational",
-      "regions": ["us"]
+      "id": "Google",
+      "name": "google-gemini-3.6-flash",
     },
     {
       "id": "sarvam",
-      "name": "Sarvam",
-      "status": "operational",
-      "regions": ["in-1"]
+      "name": "Sarvam 105B",
     }
   ]
 }`,
@@ -70,7 +69,7 @@ export const DOC_PROVIDERS: DocPage = {
       blocks: [
         {
           t: "p",
-          text: "Two ways to influence routing: pass `\"provider\": \"sarvam\"` in the request body, or send the `x-openlink-provider: sarvam` header. Omit both and routing is automatic.",
+          text: 'Two ways to influence routing: pass `"provider": "sarvam"` in the request body, or send the `x-openlink-provider: sarvam` header. Omit both and routing is automatic.',
         },
         {
           t: "callout",
@@ -83,7 +82,10 @@ export const DOC_PROVIDERS: DocPage = {
     {
       label: "Adding providers",
       blocks: [
-        { t: "p", text: "Providers are enabled from the dashboard under Providers. See the [Add a Provider guide](/docs/add-a-provider) for the full walkthrough." },
+        {
+          t: "p",
+          text: "Providers are enabled from the dashboard under Providers. See the [Add a Provider guide](/docs/add-a-provider) for the full walkthrough.",
+        },
       ],
     },
   ],
@@ -128,9 +130,17 @@ export const DOC_UNIFIED_API: DocPage = {
           t: "table",
           head: ["Field", "Type", "Notes"],
           rows: [
-            ["provider", "string", "`auto` routes automatically. See Provider IDs."],
+            [
+              "provider",
+              "string",
+              "`auto` routes automatically. See Provider IDs.",
+            ],
             ["model", "string", "`auto` picks from the provider's defaults."],
-            ["messages", "array", "`role` and `content`; optional `name` per message."],
+            [
+              "messages",
+              "array",
+              "`role` and `content`; optional `name` per message.",
+            ],
             ["temperature", "number", "Defaults to 0.7."],
             ["max_tokens", "number", "Caps the completion."],
             ["stream", "boolean", "Set true for SSE chunks."],
@@ -143,7 +153,11 @@ export const DOC_UNIFIED_API: DocPage = {
       blocks: [
         {
           t: "ul",
-          items: ["Provider-specific knobs (stop sequences, thinking budgets) are not surfaced in v1.", "Messages use flat strings only — image inputs are on the roadmap.", "There is no per-provider auth: one key is the only credential."],
+          items: [
+            "Provider-specific knobs (stop sequences, thinking budgets) are not surfaced in v1.",
+            "Messages use flat strings only — image inputs are on the roadmap.",
+            "There is no per-provider auth: one key is the only credential.",
+          ],
         },
       ],
     },
@@ -164,7 +178,8 @@ export const DOC_RESPONSE_NORMALIZATION: DocPage = {
   group: "Core Concepts",
   label: "Response Normalization",
   title: "Response Normalization",
-  excerpt: "Every provider speaks a different dialect. One response shape comes back.",
+  excerpt:
+    "Every provider speaks a different dialect. One response shape comes back.",
   keywords: ["response", "shape", "choices", "usage", "normalize", "mapping"],
   sections: [
     {
@@ -211,7 +226,10 @@ export const DOC_RESPONSE_NORMALIZATION: DocPage = {
           t: "table",
           head: ["Providers call it", "OpenLink calls it"],
           rows: [
-            ["content blocks / text array", "`choices[0].message.content` (string)"],
+            [
+              "content blocks / text array",
+              "`choices[0].message.content` (string)",
+            ],
             ["output_tokens", "`usage.completion_tokens`"],
             ["input_tokens", "`usage.prompt_tokens`"],
             ["stop_reason", "`choices[0].finish_reason`"],
@@ -242,7 +260,8 @@ export const DOC_ERROR_HANDLING: DocPage = {
   group: "Core Concepts",
   label: "Error Handling",
   title: "Error Handling",
-  excerpt: "Errors are JSON, they carry a status code, and they tell you whether to retry.",
+  excerpt:
+    "Errors are JSON, they carry a status code, and they tell you whether to retry.",
   keywords: ["errors", "retry", "status codes", "400", "429", "500", "timeout"],
   sections: [
     {
@@ -264,8 +283,8 @@ export const DOC_ERROR_HANDLING: DocPage = {
   "error": {
     "type": "provider_error",
     "code": "provider_rate_limited",
-    "message": "Anthropic returned HTTP 429 after 2 retries.",
-    "provider": "anthropic",
+    "message": "Gemini returned HTTP 429 after 2 retries.",
+    "provider": "Gemini",
     "retryable": true,
     "request_id": "req_01J8R2aKq..."
   }
@@ -275,7 +294,10 @@ export const DOC_ERROR_HANDLING: DocPage = {
           t: "table",
           head: ["Field", "Meaning"],
           rows: [
-            ["type", "Broad class: `invalid_request`, `auth`, `rate_limit`, `provider`."],
+            [
+              "type",
+              "Broad class: `invalid_request`, `auth`, `rate_limit`, `provider`.",
+            ],
             ["code", "Stable, machine-readable code. Safe to match on."],
             ["message", "Human-readable detail."],
             ["provider", "Which provider was at fault, when applicable."],
@@ -322,7 +344,7 @@ export const DOC_ERROR_HANDLING: DocPage = {
       ],
     },
     {
-      label: "SDK exceptions",
+      label: "HTTP API exceptions",
       blocks: [
         {
           t: "code",
@@ -350,7 +372,8 @@ export const DOC_AUTHENTICATION: DocPage = {
   group: "Core Concepts",
   label: "Authentication",
   title: "Authentication",
-  excerpt: "One bearer token. Created, rotated, and revoked from the dashboard.",
+  excerpt:
+    "One bearer token. Created, rotated, and revoked from the dashboard.",
   keywords: ["api key", "bearer", "token", "auth", "header", "secret"],
   sections: [
     {
@@ -368,17 +391,16 @@ export const DOC_AUTHENTICATION: DocPage = {
         {
           t: "code",
           lang: "ts",
-          code: `import { OpenLink } from "@openlink/sdk";
-
-const client = new OpenLink({ apiKey: process.env.OPENLINK_API_KEY });`,
-        },
-        {
-          t: "code",
-          lang: "bash",
-          file: "terminal",
-          code: `curl https://api.openlink.dev/v1/chat \\
-    -H "Authorization: Bearer $OPENLINK_API_KEY" \\
-    -d '{"messages":[{"role":"user","content":"hello"}]}'`,
+          code: `const response = await fetch(
+  "https://open-link-six.vercel.app/api/v1/generate",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: \`Bearer \${process.env.OPENLINK_API_KEY}\`,
+    },
+  }
+);`,
         },
       ],
     },
@@ -387,7 +409,11 @@ const client = new OpenLink({ apiKey: process.env.OPENLINK_API_KEY });`,
       blocks: [
         {
           t: "ul",
-          items: ["Create — dashboard → API Keys → Create key. The full key is shown once.", "Rotate — create a new key, deploy it, revoke the old one. There is no key update endpoint.", "Revoke — instant, takes effect on the next request, logged in the audit feed."],
+          items: [
+            "Create — dashboard → API Keys → Create key. The full key is shown once.",
+            "Rotate — create a new key, deploy it, revoke the old one. There is no key update endpoint.",
+            "Revoke — instant, takes effect on the next request, logged in the audit feed.",
+          ],
         },
       ],
     },

@@ -213,3 +213,15 @@
   font-variant-ligatures: none;
   tab-size: 2;
 }
+#sections {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.6rem);
+  width: min(100%, 16rem);
+  background: var(--bg);
+  box-shadow: 0 10px 32px #0001;
+  border: 1px solid var(--hairline);
+  border-radius: 0.75rem;
+  padding: 0.45rem;
+}
