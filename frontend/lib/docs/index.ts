@@ -24,12 +24,7 @@ import {
   DOC_RATE_LIMITS,
   DOC_WEBHOOKS,
 } from "../../app/docs/guides";
-import {
-  DOC_SDK_TYPESCRIPT,
-  DOC_SDK_JAVASCRIPT,
-  DOC_FAQ,
-  DOC_CHANGELOG,
-} from "../../app/docs/sdk";
+import { DOC_FAQ, DOC_CHANGELOG } from "../../app/docs/sdk";
 
 export const DOC_PAGES: DocPage[] = [
   DOC_OVERVIEW,
@@ -49,8 +44,6 @@ export const DOC_PAGES: DocPage[] = [
   DOC_RETRIES,
   DOC_RATE_LIMITS,
   DOC_WEBHOOKS,
-  DOC_SDK_TYPESCRIPT,
-  DOC_SDK_JAVASCRIPT,
   DOC_FAQ,
   DOC_CHANGELOG,
 ];
@@ -91,13 +84,6 @@ export const DOC_TREE: DocTree[] = [
       { label: "Retries", path: "/docs/retries" },
       { label: "Rate Limits", path: "/docs/rate-limits" },
       { label: "Webhooks", path: "/docs/webhooks" },
-    ],
-  },
-  {
-    label: "SDK",
-    items: [
-      { label: "TypeScript", path: "/docs/sdk/typescript" },
-      { label: "JavaScript", path: "/docs/sdk/javascript" },
     ],
   },
   {
