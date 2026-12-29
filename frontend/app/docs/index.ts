@@ -1,4 +1,5 @@
 import type { DocPage, DocTree } from "./types";
+import { API_BASE_URL } from "@/lib/api-url";
 import { DOC_OVERVIEW, DOC_QUICKSTART, DOC_ARCHITECTURE } from "./intro";
 import {
   DOC_PROVIDERS,
@@ -98,9 +99,7 @@ export const DOC_TREE: DocTree[] = [
 
 const byPath = new Map(DOC_PAGES.map((p) => [p.path, p]));
 
-const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000"
-).replace(/\/$/, "");
+const API_BASE = API_BASE_URL;
 
 function withBaseUrl(value: unknown): unknown {
   if (typeof value === "string") {

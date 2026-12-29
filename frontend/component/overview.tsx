@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronDown, RefreshCw } from "lucide-react";
+import Link from "next/link";
+import {
+  CalendarDays,
+  ChevronDown,
+  Plus,
+  RefreshCw,
+} from "lucide-react";
 import { PageHeader } from "./page-header";
 import { SystemStatus } from "./system-status";
 import { MetricCards } from "./metric-cards";
@@ -9,7 +15,10 @@ import { ActivityChart } from "./activity-chart";
 import { ProviderHealth } from "./provider-health";
 import { RequestsTable } from "./requests-table";
 import { RequestDrawer } from "./request-drawer";
+import { Onboarding } from "./onboarding";
 import { PERIODS } from "./usage-format";
+import { buttonClass } from "./dashboard/ui";
+import { cn } from "@/app/docs/utils";
 import {
   fetchWithSession,
   type RequestListResponse,
@@ -101,53 +110,79 @@ export function Overview() {
   const chartData = hasCurrentPeriodData ? series : emptySeries(period);
   const visibleRequests = hasCurrentPeriodData ? requests : [];
 
+  // `/api/requests` is not range-filtered, so an empty ledger across all-time
+  // requests means this account has not sent a gateway request yet.
+  const showOnboarding =
+    !loading &&
+    !error &&
+    dataPeriod !== null &&
+    requests.length === 0 &&
+    summary.totalRequests === 0;
+
   return (
     <>
       <PageHeader
         path="/dashboard"
         title="Overview"
-        description="Monitor your OpenLink API activity, providers, and system health."
+        description="Monitor API activity, provider usage, and recent requests."
       >
-        <div className="flex items-center gap-2">
-          <label className="relative">
-            <span className="sr-only">Time range</span>
-            <select
-              value={period}
-              onChange={(e) => setPeriod(e.target.value as UsageRange)}
-              className="appearance-none rounded border border-line bg-surface py-1.5 pr-8 pl-2.5 font-mono text-[12px] outline-none transition-colors hover:border-line-strong"
-            >
-              {PERIODS.map((p) => (
-                <option key={p.key} value={p.key}>
-                  {p.selectLabel}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute top-1/2 right-2 h-3.5 w-3.5 -translate-y-1/2 text-subtle"
-              aria-hidden
-            />
-          </label>
-          <button
-            type="button"
-            onClick={() => setReloadToken((value) => value + 1)}
-            className="inline-flex h-8 items-center gap-1.5 rounded border border-line bg-surface px-2.5 text-[12px] transition-colors hover:border-line-strong"
+        <label className="relative">
+          <span className="sr-only">Time range</span>
+          <CalendarDays
+            className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-ink-subtle"
+            strokeWidth={1.75}
+            aria-hidden
+          />
+          <select
+            value={period}
+            onChange={(event) => setPeriod(event.target.value as UsageRange)}
+            className="h-9 appearance-none rounded-lg border border-line-strong bg-surface pr-8 pl-8 text-[13px] font-medium text-ink transition-colors outline-none hover:bg-paper-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
-            <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
-            Refresh
-          </button>
-        </div>
+            {PERIODS.map((option) => (
+              <option key={option.key} value={option.key}>
+                {option.selectLabel}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-ink-subtle"
+            strokeWidth={1.75}
+            aria-hidden
+          />
+        </label>
+
+        <button
+          type="button"
+          onClick={() => setReloadToken((value) => value + 1)}
+          className={buttonClass({ variant: "secondary" })}
+        >
+          <RefreshCw
+            className={cn("size-3.5", loading && "motion-safe:animate-spin")}
+            strokeWidth={1.75}
+            aria-hidden
+          />
+          Refresh
+        </button>
+
+        <Link
+          href="/dashboard/api-keys"
+          className={buttonClass({ variant: "primary" })}
+        >
+          <Plus className="size-4" strokeWidth={2} aria-hidden />
+          Create API key
+        </Link>
       </PageHeader>
 
       {error && (
         <div
           role="alert"
-          className="mb-5 flex flex-wrap items-center justify-between gap-3 border border-danger/30 bg-danger/5 px-4 py-3"
+          className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-danger/25 bg-danger/5 px-4 py-3"
         >
           <p className="text-[13px] text-danger">{error}</p>
           <button
             type="button"
             onClick={() => setReloadToken((value) => value + 1)}
-            className="shrink-0 border border-danger/30 px-3 py-1.5 text-[12px] font-medium text-danger transition-colors hover:bg-danger/5"
+            className={buttonClass({ variant: "danger", size: "sm" })}
           >
             Try again
           </button>
@@ -160,25 +195,30 @@ export function Overview() {
         error={error}
         loading={loading}
       />
-      <MetricCards summary={visibleSummary} period={period} loading={loading} />
-      <div className="mt-5">
-        <ActivityChart
-          data={chartData}
-          period={period}
-          onPeriodChange={setPeriod}
-          loading={loading}
-        />
-      </div>
-      <ProviderHealth
-        providers={visibleSummary.byProvider}
-        period={period}
-        loading={loading}
-      />
-      <RequestsTable
-        requests={visibleRequests}
-        loading={loading}
-        onSelect={setSelected}
-      />
+
+      {showOnboarding ? (
+        <Onboarding />
+      ) : (
+        <>
+          <MetricCards summary={visibleSummary} period={period} loading={loading} />
+
+          <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,13fr)_minmax(0,7fr)]">
+            <ActivityChart data={chartData} period={period} loading={loading} />
+            <ProviderHealth
+              providers={visibleSummary.byProvider}
+              period={period}
+              loading={loading}
+            />
+          </div>
+
+          <RequestsTable
+            requests={visibleRequests}
+            loading={loading}
+            onSelect={setSelected}
+          />
+        </>
+      )}
+
       <RequestDrawer row={selected} onClose={() => setSelected(null)} />
     </>
   );

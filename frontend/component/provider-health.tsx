@@ -1,12 +1,20 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChartColumn } from "lucide-react";
 import type { UsageByProvider, UsageRange } from "@/lib/api";
 import { periodLabel, providerLabel } from "./usage-format";
-import { SectionTitle } from "./section-title";
+import { ProviderTile } from "./dashboard/provider-mark";
+import { EmptyState } from "./dashboard/empty-state";
+import { cn } from "@/app/docs/utils";
 
 function successRate(provider: UsageByProvider): number {
   if (provider.requests === 0) return 0;
   return ((provider.requests - provider.errors) / provider.requests) * 100;
+}
+
+function formatShare(share: number, requests: number): string {
+  if (requests === 0 || share <= 0) return "0%";
+  if (share < 1) return "<1%";
+  return `${Math.round(share)}%`;
 }
 
 export function ProviderHealth({
@@ -20,134 +28,117 @@ export function ProviderHealth({
   loading?: boolean;
   usageHref?: string | null;
 }) {
+  const totalRequests = providers.reduce(
+    (sum, provider) => sum + provider.requests,
+    0,
+  );
+
   return (
-    <section className="mt-8" aria-busy={loading}>
-      <SectionTitle
-        title="Provider Health"
-        subtitle={`Observed request outcomes in the ${periodLabel(period).toLowerCase()} period. This is not a live upstream health check.`}
-      />
+    <section
+      className="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface"
+      aria-busy={loading}
+    >
+      <div className="border-b border-line px-4 py-4 sm:px-5">
+        <h2 className="text-[14px] font-semibold tracking-[-0.015em] text-ink">
+          Provider Usage
+        </h2>
+        <p className="mt-0.5 text-[12px] leading-relaxed text-ink-muted">
+          Request share across providers · {periodLabel(period).toLowerCase()}
+        </p>
+      </div>
 
       {loading && providers.length === 0 ? (
         <div
-          className="border border-line bg-surface px-4 py-8 text-center font-mono text-[11px] text-subtle"
+          className="flex flex-1 items-center justify-center px-5 py-10 text-[12px] text-ink-muted"
           role="status"
         >
           Loading provider activity…
         </div>
       ) : providers.length === 0 ? (
-        <div className="border border-line bg-surface px-4 py-8 text-center">
-          <p className="text-[13px] font-medium text-foreground">
-            No provider requests in this period
-          </p>
-          <p className="mt-1 text-[12px] text-subtle">
-            Send a gateway request to see observed usage and outcomes here.
-          </p>
-        </div>
+        <EmptyState
+          className="flex-1"
+          icon={ChartColumn}
+          title="No provider requests in this period"
+          description="Provider distribution appears here after your first gateway request."
+        />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="flex-1 space-y-5 px-4 py-5 sm:px-5">
           {providers.map((provider) => {
             const success = successRate(provider);
+            const share =
+              totalRequests === 0
+                ? 0
+                : (provider.requests / totalRequests) * 100;
+            const name = providerLabel(provider.provider);
             const hasErrors = provider.errors > 0;
-            const outcome = hasErrors
-              ? "Errors recorded"
-              : "No errors recorded";
-            const outcomeClass = hasErrors ? "text-danger" : "text-ok";
 
             return (
-              <article
-                key={provider.provider}
-                className="min-w-0 border border-line bg-surface p-4 sm:p-5"
-              >
+              <li key={provider.provider} className="min-w-0">
                 <div className="flex items-start gap-3">
-                  <span
-                    className="flex size-9 shrink-0 items-center justify-center bg-foreground font-mono text-[13px] font-medium text-background"
-                    aria-hidden="true"
-                  >
-                    {providerLabel(provider.provider).charAt(0)}
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="truncate text-[14px] font-semibold tracking-[-0.015em]">
-                      {providerLabel(provider.provider)}
-                    </h3>
-                    <p className="mt-1 font-mono text-[10px] text-subtle">
-                      {provider.requests.toLocaleString()} requests observed
-                    </p>
-                  </div>
-                  <span
-                    className={`ml-auto flex shrink-0 items-center gap-1.5 pt-1 font-mono text-[10px] ${outcomeClass}`}
-                  >
-                    <span
-                      className="size-1.5 rounded-full bg-current"
-                      aria-hidden="true"
-                    />
-                    {outcome}
-                  </span>
-                </div>
-
-                <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-line pt-4 sm:grid-cols-4">
-                  <div className="min-w-0">
-                    <dt className="font-mono text-[9px] uppercase tracking-[0.1em] text-subtle">
-                      Requests
-                    </dt>
-                    <dd className="mt-1.5 truncate font-mono text-[14px] font-medium tabular-nums">
-                      {provider.requests.toLocaleString()}
-                    </dd>
-                  </div>
-                  <div className="min-w-0">
-                    <dt className="font-mono text-[9px] uppercase tracking-[0.1em] text-subtle">
-                      Avg latency
-                    </dt>
-                    <dd className="mt-1.5 truncate font-mono text-[14px] font-medium tabular-nums">
-                      {provider.averageLatencyMs.toLocaleString()}
-                      <span className="ml-0.5 text-[10px] font-normal text-subtle">
-                        ms
+                  <ProviderTile provider={provider.provider} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <h3 className="truncate text-[13.5px] font-medium text-ink">
+                        {name}
+                      </h3>
+                      <span className="shrink-0 font-mono text-[12px] font-medium text-ink tabular-nums">
+                        {formatShare(share, provider.requests)}
                       </span>
-                    </dd>
-                  </div>
-                  <div className="min-w-0">
-                    <dt className="font-mono text-[9px] uppercase tracking-[0.1em] text-subtle">
-                      Errors
-                    </dt>
-                    <dd
-                      className={`mt-1.5 truncate font-mono text-[14px] font-medium tabular-nums ${
-                        hasErrors ? "text-danger" : "text-foreground"
-                      }`}
-                    >
-                      {provider.errors.toLocaleString()}
-                    </dd>
-                  </div>
-                  <div className="min-w-0">
-                    <dt className="font-mono text-[9px] uppercase tracking-[0.1em] text-subtle">
-                      Success rate
-                    </dt>
-                    <dd
-                      className={`mt-1.5 truncate font-mono text-[14px] font-medium tabular-nums ${
-                        hasErrors ? "text-danger" : "text-foreground"
-                      }`}
-                    >
-                      {success.toFixed(1)}%
-                    </dd>
-                  </div>
-                </dl>
+                    </div>
 
-                {usageHref ? (
-                  <Link
-                    href={usageHref}
-                    className="mt-4 flex items-center justify-between border-t border-line pt-3 text-[11px] font-medium text-subtle transition-colors hover:text-foreground"
-                  >
-                    View usage details
-                    <ArrowRight
-                      className="size-3.5"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </Link>
-                ) : null}
-              </article>
+                    <div
+                      className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-paper-soft"
+                      role="progressbar"
+                      aria-label={`${name} share of requests`}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.round(share)}
+                    >
+                      <div
+                        className="h-full rounded-full bg-[#28594d] transition-[width] duration-300"
+                        style={{
+                          width: `${Math.min(
+                            100,
+                            Math.max(share, provider.requests > 0 ? 2 : 0),
+                          )}%`,
+                        }}
+                      />
+                    </div>
+
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[10.5px] text-ink-subtle">
+                      <span className="tabular-nums">
+                        {provider.requests.toLocaleString()} requests
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span
+                          className={cn(
+                            "size-1.5 rounded-full",
+                            hasErrors ? "bg-danger" : "bg-success",
+                          )}
+                          aria-hidden="true"
+                        />
+                        <span className="tabular-nums">
+                          {success.toFixed(1)}% success
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
+
+      {usageHref ? (
+        <Link
+          href={usageHref}
+          className="mt-auto flex shrink-0 items-center justify-between border-t border-line px-4 py-3 text-[12px] font-medium text-ink-muted transition-colors hover:bg-paper-soft/60 hover:text-ink sm:px-5"
+        >
+          View usage details
+          <ArrowRight className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+        </Link>
+      ) : null}
     </section>
   );
 }

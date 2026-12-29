@@ -1,7 +1,7 @@
 import Image, { type ImageProps } from "next/image";
 import { Braces, Check, Gauge, KeyRound, Terminal } from "lucide-react";
 
-import background from "@/public/background.png";
+import background from "@/public/background.avif";
 import { SectionHeading } from "./section-heading";
 
 type Step = {

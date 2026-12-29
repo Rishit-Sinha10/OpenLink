@@ -31,18 +31,17 @@ export function Toc({
 
   return (
     <nav aria-label="On this page">
-      <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-faint">
-        On this page
-      </p>
-      <ul className="mt-3 space-y-1 border-l border-line">
+      <p className="text-[13px] font-medium text-foreground">On this page</p>
+      <ul className="mt-3 border-l border-line">
         {sections.map((section) => (
           <li key={section.key}>
             <a
               href={`#${section.key}`}
-              className={`-ml-px block border-l-2 py-0.5 pl-3 text-[12.5px] transition-colors ${
+              aria-current={active === section.key ? "location" : undefined}
+              className={`-ml-px block border-l-[1.5px] py-1 pl-3 text-[13px] leading-snug transition-colors ${
                 active === section.key
                   ? "border-foreground font-medium text-foreground"
-                  : "border-transparent text-subtle hover:border-line-strong hover:text-foreground"
+                  : "border-transparent text-muted hover:text-foreground"
               }`}
             >
               {section.label}

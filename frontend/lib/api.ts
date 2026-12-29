@@ -1,7 +1,9 @@
 import { createClient } from "@/utils/supabase/client";
+import { API_BASE_URL } from "@/lib/api-url";
 
-export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+// Backend origin without a trailing "/api", so request paths below
+// ("/api/usage/summary", ...) never become "/api/api/...".
+export const API_URL = API_BASE_URL;
 
 export interface RequestRecord {
   requestId: string;

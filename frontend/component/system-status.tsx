@@ -1,5 +1,15 @@
 import type { UsageRange, UsageSummary } from "@/lib/api";
 import { periodLabel } from "./usage-format";
+import { cn } from "@/app/docs/utils";
+
+function Dot({ className }: { className: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("size-1.5 shrink-0 rounded-full", className)}
+    />
+  );
+}
 
 export function SystemStatus({
   summary,
@@ -23,46 +33,48 @@ export function SystemStatus({
       ? "updating usage"
       : "ledger connected";
 
+  const separator = (
+    <span aria-hidden="true" className="hidden h-3 w-px bg-line sm:block" />
+  );
+
   return (
-    <div className="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1.5 border-l-2 border-foreground pl-3 font-mono text-[11px] text-subtle">
-      <span className="font-medium text-foreground">OPENLINK GATEWAY v0.4.1</span>
-      <span aria-hidden className="text-faint">
-        |
+    <div className="mb-5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono text-[11px] text-ink-subtle">
+      <span className="font-medium tracking-[0.02em] text-ink">
+        OpenLink Gateway v0.4.1
       </span>
-      <span className="flex items-center gap-1.5">
-        <span
-          className={`h-1.5 w-1.5 rounded-full ${
-            error ? "bg-danger" : loading ? "bg-subtle" : "bg-ok"
-          }`}
-          aria-hidden
+      {separator}
+      <span className="inline-flex items-center gap-1.5">
+        <Dot
+          className={
+            error
+              ? "bg-danger"
+              : loading
+                ? "bg-ink-subtle motion-safe:animate-pulse"
+                : "bg-success"
+          }
         />
         {statusLabel}
       </span>
-      <span aria-hidden className="text-faint">
-        |
-      </span>
+      {separator}
       <span>
         {summary.byProvider.length} provider
         {summary.byProvider.length === 1 ? "" : "s"} tracked
       </span>
-      <span aria-hidden className="text-faint">
-        |
-      </span>
+      {separator}
       <span>
         {summary.totalRequests.toLocaleString()} requests in{" "}
         {periodLabel(period).toLowerCase()}
       </span>
-      <span aria-hidden className="text-faint">
-        |
-      </span>
+      {separator}
       <span
-        className={
+        className={cn(
+          "inline-flex items-center gap-1.5",
           summary.totalRequests === 0
-            ? "text-subtle"
+            ? "text-ink-subtle"
             : successRate >= 99
-              ? "text-ok"
-              : "text-warn"
-        }
+              ? "text-success"
+              : "text-ink-muted",
+        )}
       >
         {summary.totalRequests === 0
           ? "no requests"

@@ -1,7 +1,23 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Lora } from "next/font/google";
+import {
+  Geist,
+  Geist_Mono,
+  Inter,
+  JetBrains_Mono,
+  Lora,
+} from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/utils/supabase/auth";
+const geist = Geist({
+  variable: "--font-geist",
+  subsets: ["latin"],
+  display: "swap",
+});
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+  display: "swap",
+});
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
@@ -85,7 +101,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrains.variable} ${lora.variable}`}
+      className={`${geist.variable} ${geistMono.variable} ${inter.variable} ${jetbrains.variable} ${lora.variable}`}
       data-scroll-behavior="smooth"
     >
       <body>

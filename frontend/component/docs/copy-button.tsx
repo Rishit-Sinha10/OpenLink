@@ -5,7 +5,7 @@ import { Check, Copy } from "lucide-react";
 
 export function CopyButton({
   text,
-  label = "copy",
+  label = "Copy",
 }: {
   text: string;
   label?: string;
@@ -25,16 +25,16 @@ export function CopyButton({
         setCopied(true);
         window.setTimeout(() => setCopied(false), 1600);
       }}
-      className="flex h-6 w-[64px] shrink-0 items-center justify-center gap-1 rounded border border-line bg-surface font-mono text-[10.5px] text-subtle transition-colors hover:border-line-strong hover:text-foreground"
+      className="inline-flex h-7 w-[76px] shrink-0 items-center justify-center gap-1.5 rounded-md font-mono text-[11.5px] text-neutral-400 transition-colors hover:bg-white/10 hover:text-neutral-100"
     >
       {copied ? (
         <>
-          <Check className="h-3 w-3" strokeWidth={2} />
-          done
+          <Check className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
+          Copied
         </>
       ) : (
         <>
-          <Copy className="h-3 w-3" strokeWidth={1.75} />
+          <Copy className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden />
           {label}
         </>
       )}

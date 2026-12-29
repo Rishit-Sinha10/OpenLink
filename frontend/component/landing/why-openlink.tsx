@@ -10,7 +10,7 @@ import {
   Play,
   Terminal,
 } from "lucide-react";
-import landscape from "@/public/background.png";
+import landscape from "@/public/background.avif";
 import { SectionHeading } from "./section-heading";
 
 type Feature = {

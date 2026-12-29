@@ -12,6 +12,9 @@
   --success: #15803d;
   --warning: #b45309;
   --danger: #b91c1c;
+  /* Forest green from the landing hero: accents only, never a broad fill. */
+  --forest: #28594d;
+  --forest-soft: #eef3f1;
   --code-bg: #0a0a0a;
   --code-border: #262626;
   --code-text: #f5f5f5;
@@ -45,6 +48,8 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-forest: var(--forest);
+  --color-forest-soft: var(--forest-soft);
   --color-code: var(--code-bg);
   --color-code-border: var(--code-border);
   --color-code-foreground: var(--code-text);
@@ -198,17 +203,60 @@
   }
 }
 
-/* Shiki output inside the shared code block primitive. */
-.docs-code .shiki {
+/*
+ * Docs theme: Vercel/Geist language, strictly monochrome.
+ * Scoped to .docs-theme so the rest of the site keeps its own palette.
+ */
+.docs-theme {
+  --background: #ffffff;
+  --surface: #ffffff;
+  --elevated: #f5f5f5;
+  --foreground: #171717;
+  --secondary: #525252;
+  --muted: #737373;
+  --border: #ebebeb;
+  --border-strong: #d4d4d4;
+  /* Every status colour collapses to neutral ink: the docs never use hue. */
+  --success: #525252;
+  --warning: #525252;
+  --danger: #525252;
+  --code-bg: #0a0a0a;
+  --code-border: #1f1f1f;
+  --code-text: #ededed;
+  --selection: #171717;
+  --selection-text: #fafafa;
+  color-scheme: light;
+  font-family:
+    var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.docs-theme .font-mono,
+.docs-theme code,
+.docs-theme kbd,
+.docs-theme pre,
+.docs-theme samp {
+  font-family:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+}
+
+/* Shiki output inside the docs code block. */
+.docs-theme .docs-code .shiki {
   background: transparent !important;
 }
 
-.docs-code .shiki code {
+.docs-theme .docs-code .shiki code {
   display: block;
   min-width: max-content;
-  padding: 14px 18px;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
+  padding: 16px 18px;
+  font-family:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+  font-size: 13px;
   line-height: 1.7;
   font-variant-ligatures: none;
   tab-size: 2;

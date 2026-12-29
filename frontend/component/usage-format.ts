@@ -17,32 +17,46 @@ export function periodLabel(range: UsageRange): string {
   return PERIODS.find((period) => period.key === range)?.selectLabel ?? range;
 }
 
+/**
+ * Chart series use the restrained forest-green accent from the landing hero so
+ * the dashboard stays monochrome plus one accent colour. Fills stay faint.
+ */
 export const METRICS: Record<
   MetricKey,
-  { label: string; color: string; fill: string; fmt: (n: number) => string }
+  {
+    label: string;
+    color: string;
+    fill: string;
+    soft: string;
+    fmt: (n: number) => string;
+  }
 > = {
   requests: {
     label: "Requests",
-    color: "#0a0a0a",
-    fill: "rgba(10, 10, 10, 0.05)",
+    color: "#28594d",
+    fill: "rgba(40, 89, 77, 0.08)",
+    soft: "rgba(40, 89, 77, 0.22)",
     fmt: (n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${Math.round(n)}`),
   },
   latency: {
     label: "Latency",
-    color: "#525252",
-    fill: "rgba(82, 82, 82, 0.06)",
+    color: "#28594d",
+    fill: "rgba(40, 89, 77, 0.08)",
+    soft: "rgba(40, 89, 77, 0.22)",
     fmt: (n) => `${Math.round(n)} ms`,
   },
   errors: {
     label: "Errors",
-    color: "#d97706",
-    fill: "rgba(217, 119, 6, 0.07)",
+    color: "#28594d",
+    fill: "rgba(40, 89, 77, 0.08)",
+    soft: "rgba(40, 89, 77, 0.22)",
     fmt: (n) => `${Math.round(n)}`,
   },
   tokens: {
     label: "Tokens",
-    color: "#16a34a",
-    fill: "rgba(22, 163, 74, 0.06)",
+    color: "#28594d",
+    fill: "rgba(40, 89, 77, 0.08)",
+    soft: "rgba(40, 89, 77, 0.22)",
     fmt: (n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${Math.round(n)}`),
   },
 };
@@ -81,6 +95,22 @@ export function formatDateTime(value: string): string {
   });
 }
 
+/** Compact timestamp for dense table rows; the drawer keeps the full value. */
+export function formatRequestTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+  return new Intl.DateTimeFormat(undefined, {
+    ...(sameYear ? {} : { year: "numeric" }),
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
 export function statusLabel(status: number): string {
   if (status >= 200 && status < 300) return "OK";
   if (status === 429) return "Rate Limited";
@@ -90,13 +120,19 @@ export function statusLabel(status: number): string {
 }
 
 export function statusTextClass(status: number): string {
-  if (status < 400) return "text-ok";
-  if (status === 429) return "text-warn";
+  if (status < 400) return "text-success";
+  if (status === 429) return "text-ink-muted";
   return "text-danger";
 }
 
+export function statusDotClass(status: number): string {
+  if (status < 400) return "bg-success";
+  if (status === 429) return "bg-ink-subtle";
+  return "bg-danger";
+}
+
 const PROVIDER_LABELS: Record<string, string> = {
-  gemini: "Google",
+  gemini: "Gemini",
   sarvam: "Sarvam",
   anthropic: "Anthropic",
 };

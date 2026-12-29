@@ -34,13 +34,16 @@ export function CommandPalette({ open, onOpenChange }: PaletteProps) {
     }));
     const links = FOOTER_LINKS.map<PaletteItem>((link) => ({
       id: link.label,
-      group: "External",
+      group: "Links",
       label: link.label,
       hint: link.external ? "external" : link.href,
       icon: link.icon,
       run: () => {
-        if (link.external) window.open(link.href, "_blank", "noopener,noreferrer");
-        else router.push(link.href);
+        if (link.external) {
+          window.open(link.href, "_blank", "noopener,noreferrer");
+        } else {
+          router.push(link.href);
+        }
       },
     }));
     return [...nav, ...links];
@@ -78,8 +81,8 @@ function PaletteOverlay({
   const [highlight, setHighlight] = useState(0);
 
   useEffect(() => {
-    const t = window.setTimeout(() => inputRef.current?.focus(), 10);
-    return () => window.clearTimeout(t);
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 10);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const results = useMemo(() => {
@@ -87,7 +90,8 @@ function PaletteOverlay({
     if (!q) return items;
     return items.filter(
       (item) =>
-        item.label.toLowerCase().includes(q) || item.hint.toLowerCase().includes(q),
+        item.label.toLowerCase().includes(q) ||
+        item.hint.toLowerCase().includes(q),
     );
   }, [items, query]);
 
@@ -99,7 +103,7 @@ function PaletteOverlay({
   function onInputKey(e: React.KeyboardEvent) {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setHighlight((h) => Math.min(h + 1, results.length - 1));
+      setHighlight((h) => Math.min(h + 1, Math.max(results.length - 1, 0)));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setHighlight((h) => Math.max(h - 1, 0));
@@ -116,11 +120,11 @@ function PaletteOverlay({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.15 }}
-      className="fixed inset-0 z-50 flex justify-center bg-foreground/20 p-4 md:pt-[15vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-ink/25 px-4 pt-[12vh] backdrop-blur-[2px]"
       onClick={() => onOpenChange(false)}
       role="dialog"
       aria-modal="true"
-      aria-label="Search"
+      aria-label="Search pages and commands"
     >
       <motion.div
         initial={{ opacity: 0, y: -8, scale: 0.98 }}
@@ -128,10 +132,14 @@ function PaletteOverlay({
         exit={{ opacity: 0, y: -8, scale: 0.98 }}
         transition={{ duration: 0.15, ease: "easeOut" }}
         onClick={(e) => e.stopPropagation()}
-        className="h-fit w-full max-w-xl overflow-hidden rounded-md border border-line-strong bg-surface shadow-[0_20px_50px_rgba(0,0,0,0.14)]"
+        className="w-full max-w-lg overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-[0_24px_60px_-12px_rgba(10,10,10,0.28)]"
       >
-        <div className="flex items-center gap-2.5 border-b border-line px-3.5 py-3">
-          <Search className="h-4 w-4 shrink-0 text-subtle" />
+        <div className="flex items-center gap-3 border-b border-line px-4 py-3.5">
+          <Search
+            className="size-4 shrink-0 text-ink-subtle"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
           <input
             ref={inputRef}
             value={query}
@@ -140,58 +148,91 @@ function PaletteOverlay({
               setHighlight(0);
             }}
             onKeyDown={onInputKey}
-            placeholder="Search pages…"
-            className="w-full bg-transparent text-sm outline-none placeholder:text-faint"
-            aria-label="Search pages"
+            placeholder={"Search pages and links\u2026"}
+            className="w-full bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-subtle"
+            aria-label="Search pages and links"
           />
-          <kbd className="rounded border border-line px-1.5 py-0.5 font-mono text-[10px] text-subtle">
+          <kbd className="rounded-md border border-line bg-paper-soft px-1.5 py-0.5 font-mono text-[10px] text-ink-subtle">
             esc
           </kbd>
         </div>
 
-        <ul className="max-h-72 overflow-y-auto p-1.5">
+        <ul className="max-h-[340px] overflow-y-auto p-2">
           {results.length === 0 && (
-            <li className="px-3 py-6 text-center font-mono text-xs text-subtle">
-              No results for “{query}”
+            <li className="px-3 py-8 text-center font-mono text-[12px] text-ink-subtle">
+              No results for &ldquo;{query}&rdquo;
             </li>
           )}
           {results.map((item, index) => {
             const Icon = item.icon;
             const isGroupStart =
-              index === 0 || results[index - 1].group !== item.group;
+              index === 0 || results[index - 1]?.group !== item.group;
+            const highlighted = index === highlight;
             return (
-              <li key={item.id} className={isGroupStart ? "mt-1.5" : ""}>
+              <li key={item.id} className={isGroupStart ? "mt-2 first:mt-0" : ""}>
                 {isGroupStart && (
-                  <p className="px-2 pb-1 pt-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-faint">
+                  <p className="px-2.5 pt-2 pb-1 font-mono text-[10px] font-medium tracking-[0.14em] text-ink-subtle uppercase">
                     {item.group}
                   </p>
                 )}
                 <button
+                  type="button"
                   onMouseEnter={() => setHighlight(index)}
                   onClick={() => run(item)}
-                  className={`flex w-full items-center gap-2.5 rounded px-2 py-1.5 text-left text-[13px] ${
-                    index === highlight
-                      ? "bg-foreground text-background"
-                      : "text-foreground"
+                  className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors ${
+                    highlighted
+                      ? "bg-forest-soft text-forest"
+                      : "text-ink hover:bg-paper-soft"
                   }`}
                 >
-                  <Icon className="h-[15px] w-[15px] shrink-0" strokeWidth={1.75} />
-                  <span className="font-medium">{item.label}</span>
+                  <Icon
+                    className="size-4 shrink-0"
+                    strokeWidth={highlighted ? 2 : 1.75}
+                  />
+                  <span className="truncate font-medium">{item.label}</span>
                   <span
-                    className={`ml-auto font-mono text-[10px] ${
-                      index === highlight ? "text-background/70" : "text-faint"
+                    className={`ml-auto truncate font-mono text-[10.5px] ${
+                      highlighted ? "text-forest/70" : "text-ink-subtle"
                     }`}
                   >
                     {item.hint}
                   </span>
-                  {index === highlight && (
-                    <CornerDownLeft className="h-3 w-3 shrink-0" strokeWidth={2} />
+                  {highlighted && (
+                    <CornerDownLeft
+                      className="size-3.5 shrink-0"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                   )}
                 </button>
               </li>
             );
           })}
         </ul>
+
+        <div className="flex items-center gap-4 border-t border-line bg-paper-soft/60 px-4 py-2 font-mono text-[10px] text-ink-subtle">
+          <span className="inline-flex items-center gap-1.5">
+            <kbd className="rounded border border-line bg-surface px-1 py-px">
+              &uarr;
+            </kbd>
+            <kbd className="rounded border border-line bg-surface px-1 py-px">
+              &darr;
+            </kbd>
+            navigate
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <kbd className="rounded border border-line bg-surface px-1 py-px">
+              &crarr;
+            </kbd>
+            open
+          </span>
+          <span className="ml-auto inline-flex items-center gap-1.5">
+            <kbd className="rounded border border-line bg-surface px-1 py-px">
+              esc
+            </kbd>
+            close
+          </span>
+        </div>
       </motion.div>
     </motion.div>
   );

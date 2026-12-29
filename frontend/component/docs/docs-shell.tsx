@@ -4,19 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  ChevronRight,
-  GitBranch,
-  Menu,
-  Search,
-  X,
-  ArrowUpRight,
-} from "lucide-react";
+import { ArrowUpRight, ChevronRight, Menu, Search, X } from "lucide-react";
 import { DOC_TREE } from "@/app/docs/index";
 import { DocsPalette } from "./docs-palette";
 import { Brand } from "../landing/brand";
 import { GitHubMark } from "@/lib/icons";
-import { GITHUB_ISSUES_URL, GITHUB_URL } from "@/lib/site";
+
+/** Forces the coloured mark into solid ink so the docs chrome stays monochrome. */
 function SidebarBody({
   pathname,
   collapsed,
@@ -29,33 +23,34 @@ function SidebarBody({
   onNavigate?: () => void;
 }) {
   return (
-    <nav aria-label="Docs navigation">
+    <nav aria-label="Docs navigation" className="space-y-5">
       {DOC_TREE.map((group) => {
         const isCollapsed = collapsed.has(group.label);
         return (
-          <div key={group.label} className="mb-5">
+          <div key={group.label}>
             <button
               type="button"
               onClick={() => onToggle(group.label)}
               aria-expanded={!isCollapsed}
-              className="group flex w-full items-center gap-1.5 rounded px-2 py-1 text-left font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-faint transition-colors hover:text-subtle"
+              className="flex h-7 w-full items-center gap-1.5 rounded-md px-2 text-left text-[13px] font-semibold text-foreground transition-colors hover:bg-elevated"
             >
               <ChevronRight
-                className={`h-3 w-3 shrink-0 transition-transform ${
-                  isCollapsed ? "" : "rotate-90 text-foreground"
+                aria-hidden
+                className={`h-3.5 w-3.5 shrink-0 text-muted transition-transform duration-150 ${
+                  isCollapsed ? "" : "rotate-90"
                 }`}
                 strokeWidth={2}
               />
               {group.label}
             </button>
             {!isCollapsed && (
-              <ul className="mt-1 space-y-0.5">
+              <ul className="mt-0.5 space-y-0.5">
                 {group.items.map((item) => {
                   const active = pathname === item.path;
-                  const cls = `flex items-center gap-2 rounded px-2 py-1.5 text-[13px] transition-colors ${
+                  const cls = `flex h-8 items-center gap-2 rounded-md px-2.5 text-[14px] transition-colors ${
                     active
-                      ? "bg-foreground font-medium text-background"
-                      : "text-muted hover:bg-neutral-100 hover:text-foreground"
+                      ? "bg-elevated font-medium text-foreground"
+                      : "text-muted hover:bg-elevated hover:text-foreground"
                   }`;
                   return item.external ? (
                     <li key={item.path}>
@@ -67,9 +62,10 @@ function SidebarBody({
                         className={cls}
                       >
                         <span className="truncate">{item.label}</span>
-                        <span className="ml-auto font-mono text-[9px] text-faint">
-                          ↗
-                        </span>
+                        <ArrowUpRight
+                          aria-hidden
+                          className="ml-auto h-3 w-3 shrink-0 text-muted"
+                        />
                       </a>
                     </li>
                   ) : (
@@ -133,38 +129,45 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div className="docs-theme flex min-h-screen flex-col bg-background text-foreground">
       {paletteOpen && <DocsPalette onClose={() => setPaletteOpen(false)} />}
 
-      <header className="sticky top-0 z-40 border-b border-line bg-background/85 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-2.5 px-4 md:px-6">
+      <header className="sticky top-0 z-40 border-b border-line bg-background/80 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-2 px-4 sm:gap-3 md:px-6">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="rounded p-1.5 text-subtle transition-colors hover:bg-neutral-100 hover:text-foreground lg:hidden"
+            className="-ml-1.5 inline-flex h-8 w-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-elevated hover:text-foreground lg:hidden"
             aria-label="Open navigation"
           >
-            <Menu className="h-5 w-5" strokeWidth={1.75} />
+            <Menu className="h-4.5 w-4.5" strokeWidth={1.75} />
           </button>
 
           <Brand />
-          <span className={`text-sm font-semibold tracking-[-0.035em]`}>
-            docs
+          <span
+            className="hidden text-[15px] text-line-strong sm:inline"
+            aria-hidden
+          >
+            /
+          </span>
+          <span className="text-[14px] font-medium max-[379px]:hidden">
+            Docs
           </span>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1">
             <a
               href="https://github.com/Rishit-Sinha10/OpenLink"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden h-8 items-center gap-1.5 rounded px-2.5 font-mono text-[11.5px] text-subtle transition-colors hover:text-foreground sm:flex"
+              aria-label="OpenLink on GitHub"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-elevated hover:text-foreground"
             >
               <GitHubMark />
-              GitHub
             </a>
+
             <Link
               href="/docs/quickstart"
-              className="hidden h-8 items-center rounded bg-foreground px-3 font-mono text-[11.5px] font-medium text-background transition-opacity hover:opacity-85 sm:flex"
+              className="ml-1 inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-md bg-foreground px-2.5 text-[13px] font-medium text-background transition-opacity hover:opacity-85 sm:ml-1.5 sm:px-3"
             >
               Get started
             </Link>
@@ -173,7 +176,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="mx-auto flex w-full max-w-[1440px] flex-1 items-start">
-        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-64 shrink-0 overflow-y-auto border-r border-line py-6 lg:block">
+        <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-64 shrink-0 overflow-y-auto border-r border-line px-3 py-6 lg:block">
           <SidebarBody
             pathname={pathname}
             collapsed={collapsed}
@@ -183,37 +186,6 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
         <main className="min-w-0 flex-1">{children}</main>
       </div>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto flex min-h-12 max-w-[1440px] flex-wrap items-center justify-between gap-x-2 px-4 py-1 md:px-6">
-          <Brand className="min-h-11" />
-
-          <nav
-            aria-label="Documentation footer"
-            className="flex items-center gap-1 text-subtle sm:gap-3"
-          >
-            <a
-              href={`${GITHUB_ISSUES_URL}/new`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-1 rounded-sm font-mono text-xs transition-colors hover:text-foreground"
-            >
-              Report an issue
-              <ArrowUpRight className="size-3.5" aria-hidden />
-            </a>
-
-            <a
-              href={GITHUB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="OpenLink on GitHub"
-              className="inline-flex size-11 items-center justify-center rounded-md transition-colors hover:bg-elevated hover:text-foreground"
-            >
-              <GitHubMark />
-            </a>
-          </nav>
-        </div>
-      </footer>
-
       <AnimatePresence>
         {drawerOpen && (
           <>
@@ -222,7 +194,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="fixed inset-0 z-40 bg-foreground/20 lg:hidden"
+              className="fixed inset-0 z-40 bg-black/20 lg:hidden"
               onClick={() => setDrawerOpen(false)}
               aria-label="Close navigation"
             />
@@ -231,20 +203,17 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "tween", duration: 0.22, ease: "easeOut" }}
-              className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-line bg-surface lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-line bg-background lg:hidden"
               role="dialog"
               aria-modal="true"
+              aria-label="Docs navigation"
             >
-              <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-3">
-                <span className="font-mono text-[12px] font-medium">
-                  <span className="select-none text-faint" aria-hidden>
-                    {">"}
-                  </span>{" "}
-                  openlink/docs
-                </span>
+              <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-4">
+                <Brand />
                 <button
+                  type="button"
                   onClick={() => setDrawerOpen(false)}
-                  className="rounded p-1 text-subtle transition-colors hover:bg-neutral-100 hover:text-foreground"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-elevated hover:text-foreground"
                   aria-label="Close navigation"
                 >
                   <X className="h-4 w-4" />

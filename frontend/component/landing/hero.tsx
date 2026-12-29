@@ -20,7 +20,7 @@ export function Hero() {
           className="text-[clamp(1.625rem,10cqw,4.75rem)] leading-[1.075] font-lora tracking-[-0.06em] text-balance text-ink"
         >
           Switch AI providers.{" "}
-          <span className="block bg-[#28594d] bg-[linear-gradient(#05282770,#05282770),url(/background.png)] bg-cover bg-clip-text bg-position-[50%_60%] pr-[0.04em] pb-[0.06em] text-transparent font-lora forced-colors:text-ink">
+          <span className="block bg-[#28594d] bg-[linear-gradient(#05282770,#05282770),url(/background.avif)] bg-cover bg-clip-text bg-position-[50%_60%] pr-[0.04em] pb-[0.06em] text-transparent font-lora forced-colors:text-ink">
             Keep the same API.
           </span>
         </h1>

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Activity, ArrowUpRight } from "lucide-react";
-import { GitHubMark, OpenLinkMark } from "@/lib/icons";
 import { GITHUB_ISSUES_URL, GITHUB_URL, LICENSE_URL } from "@/lib/site";
 import { Brand } from "./brand";
 const EMAIL = "info@harnavventures.com";
@@ -35,15 +34,9 @@ export function SiteFooter() {
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           {/* LEFT: stacked vertically */}
           <div className="flex min-w-0 flex-col gap-5">
-            <Link
-              href="/"
-              aria-label="OpenLink home"
-              className="inline-flex min-h-11 items-center gap-4"
-            >
-              <div className="flex flex-col gap-1.5">
-                <Brand />
-              </div>
-            </Link>
+            <div className="flex min-h-11 items-center">
+              <Brand />
+            </div>
 
             <p className="t-body font-lora max-w-[42ch]">
               Your Trusted Partner for Plywood, MDF Boards,Inner Laminates, and
@@ -143,7 +136,7 @@ export function SiteFooter() {
       {/* One image spans all letters. Right padding balances Inter’s negative tracking. */}
       <p
         aria-hidden="true"
-        className="w-full bg-[#125e55] bg-[url('/background.png')] bg-cover bg-center bg-clip-text pr-[0.104em] pb-[0.08em] text-center text-[length:23.1cqw] leading-[1.12] font-bold tracking-[-0.061em] whitespace-nowrap text-transparent select-none"
+        className="w-full bg-[#125e55] bg-[url('/background.avif')] bg-cover bg-center bg-clip-text pr-[0.104em] pb-[0.08em] text-center text-[length:23.1cqw] leading-[1.12] font-bold tracking-[-0.061em] whitespace-nowrap text-transparent select-none"
       >
         OpenLink
       </p>

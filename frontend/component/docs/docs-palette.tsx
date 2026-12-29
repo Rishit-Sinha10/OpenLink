@@ -55,7 +55,7 @@ export function DocsPalette({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-center bg-foreground/20 p-4 md:pt-[15vh]"
+      className="fixed inset-0 z-50 flex justify-center bg-black/25 p-4 pt-[12vh] backdrop-blur-[2px]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -63,10 +63,10 @@ export function DocsPalette({ onClose }: { onClose: () => void }) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="h-fit w-full max-w-xl overflow-hidden rounded border border-line-strong bg-surface shadow-[0_20px_50px_rgba(0,0,0,0.14)]"
+        className="h-fit w-full max-w-lg overflow-hidden rounded-xl border border-line bg-background shadow-[0_16px_48px_-12px_rgba(0,0,0,0.18)]"
       >
-        <div className="flex items-center gap-2.5 border-b border-line px-3.5 py-3">
-          <Search className="h-4 w-4 shrink-0 text-subtle" />
+        <div className="flex items-center gap-2.5 border-b border-line px-4">
+          <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden />
           <input
             autoFocus
             value={query}
@@ -75,52 +75,51 @@ export function DocsPalette({ onClose }: { onClose: () => void }) {
               setHighlight(0);
             }}
             onKeyDown={onInputKey}
-            placeholder="Search documentation…"
-            className="w-full bg-transparent text-sm outline-none placeholder:text-faint"
+            placeholder="Search docs..."
+            className="h-12 w-full bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted"
             aria-label="Search documentation"
           />
-          <kbd className="rounded border border-line px-1.5 py-0.5 font-mono text-[10px] text-subtle">
+          <kbd className="shrink-0 rounded border border-line bg-elevated px-1.5 py-0.5 font-mono text-[10.5px] leading-none text-muted">
             esc
           </kbd>
         </div>
 
-        <ul className="max-h-72 overflow-y-auto p-1.5">
+        <ul className="max-h-[min(60vh,400px)] overflow-y-auto p-2">
           {results.length === 0 && (
-            <li className="px-3 py-6 text-center font-mono text-xs text-subtle">
+            <li className="px-3 py-8 text-center text-[13px] text-muted">
               No results for “{query}”
             </li>
           )}
           {results.map((item, index) => {
             const isGroupStart =
               index === 0 || results[index - 1].group !== item.group;
+            const isActive = index === highlight;
             return (
-              <li key={item.path} className={isGroupStart ? "mt-1.5" : ""}>
+              <li key={item.path}>
                 {isGroupStart && (
-                  <p className="px-2 pb-1 pt-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-faint">
+                  <p className="px-2.5 pb-1 pt-2 text-[12px] font-medium text-muted">
                     {item.group}
                   </p>
                 )}
                 <button
+                  type="button"
                   onMouseEnter={() => setHighlight(index)}
                   onClick={() => run(item)}
-                  className={`flex w-full items-center gap-2.5 rounded px-2 py-1.5 text-left text-[13px] ${
-                    index === highlight
-                      ? "bg-foreground text-background"
-                      : "text-foreground"
+                  className={`flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-[14px] transition-colors ${
+                    isActive
+                      ? "bg-elevated text-foreground"
+                      : "text-secondary"
                   }`}
                 >
                   <span className="font-medium">{item.label}</span>
-                  <span
-                    className={`ml-auto font-mono text-[10px] ${
-                      index === highlight ? "text-background/70" : "text-faint"
-                    }`}
-                  >
+                  <span className="ml-auto truncate font-mono text-[11.5px] text-muted">
                     {item.path}
                   </span>
-                  {index === highlight && (
+                  {isActive && (
                     <CornerDownLeft
-                      className="h-3 w-3 shrink-0"
+                      className="h-3.5 w-3.5 shrink-0 text-muted"
                       strokeWidth={2}
+                      aria-hidden
                     />
                   )}
                 </button>

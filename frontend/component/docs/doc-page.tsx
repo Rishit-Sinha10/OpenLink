@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { DOC_TREE } from "@/app/docs/index";
 import type {
   Block,
@@ -42,7 +43,7 @@ function parseInline(source: string): InlineNode[] {
 }
 
 const linkClass =
-  "font-medium text-foreground underline decoration-line-strong underline-offset-2 transition-colors hover:decoration-foreground";
+  "font-medium text-foreground underline decoration-line-strong underline-offset-[3px] transition-colors hover:decoration-foreground";
 
 function Inline({ source }: { source: string }) {
   const nodes = parseInline(source);
@@ -60,7 +61,7 @@ function Inline({ source }: { source: string }) {
             return (
               <code
                 key={i}
-                className="rounded border border-line bg-background px-1 py-px font-mono text-[11.5px] text-foreground"
+                className="rounded-[5px] bg-elevated px-1.5 py-0.5 font-mono text-[0.85em] text-foreground"
               >
                 {node.text}
               </code>
@@ -71,9 +72,8 @@ function Inline({ source }: { source: string }) {
                 {node.label}
               </Link>
             ) : (
-              <SelectionFrame>
+              <SelectionFrame key={i}>
                 <a
-                  key={i}
                   href={node.href}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -91,16 +91,16 @@ function Inline({ source }: { source: string }) {
   );
 }
 
-const CALLOUT_TONES = {
-  note: {
-    border: "border-line-strong",
-    title: "text-subtle",
-    dot: "bg-foreground",
-  },
-  tip: { border: "border-ok/50", title: "text-ok", dot: "bg-ok" },
-  warn: { border: "border-warn/60", title: "text-warn", dot: "bg-warn" },
+const CALLOUT_TITLES = {
+  note: "Note",
+  tip: "Tip",
+  warn: "Warning",
 } as const;
 
+/**
+ * Callouts are typographic, not boxed: a quiet rule and a bold label.
+ * Tone never changes colour, so the docs stay strictly monochrome.
+ */
 function Callout({
   tone,
   title,
@@ -110,35 +110,36 @@ function Callout({
   title?: string;
   text: string;
 }) {
-  const tones = CALLOUT_TONES[tone];
   return (
-    <div className={`rounded border ${tones.border} bg-surface px-4 py-3.5`}>
-      <p
-        className={`flex items-center gap-2 font-lora text-[10px] font-medium uppercase tracking-[0.12em] ${tones.title}`}
-      >
-        <span className={`h-1.5 w-1.5 rounded-full ${tones.dot}`} aria-hidden />
-        {title ?? tone}
+    <aside className="border-l-2 border-line-strong py-0.5 pl-4">
+      <p className="text-[13px] font-semibold text-foreground">
+        {title ?? CALLOUT_TITLES[tone]}
       </p>
-      <p className="mt-1.5 text-[13.5px] leading-[1.7] text-muted">
+      <p className="mt-1 text-[14.5px] leading-[1.7] text-secondary">
         <Inline source={text} />
       </p>
-    </div>
+    </aside>
   );
 }
 
 function BlockList({ items, ordered }: { items: string[]; ordered: boolean }) {
-  return ordered ? (
-    <ol className="list-decimal space-y-2 pl-5 marker:text-faint">
+  const className =
+    "space-y-2.5 pl-5 text-[15px] leading-[1.75] text-secondary marker:text-muted";
+  if (ordered) {
+    return (
+      <ol className={`list-decimal ${className}`}>
+        {items.map((item, i) => (
+          <li key={i} className="pl-1.5">
+            <Inline source={item} />
+          </li>
+        ))}
+      </ol>
+    );
+  }
+  return (
+    <ul className={`list-disc ${className}`}>
       {items.map((item, i) => (
-        <li key={i} className="pl-1 text-[14px] leading-[1.7] text-muted">
-          <Inline source={item} />
-        </li>
-      ))}
-    </ol>
-  ) : (
-    <ul className="list-disc space-y-2 pl-5 marker:text-faint">
-      {items.map((item, i) => (
-        <li key={i} className="pl-1 text-[14px] leading-[1.7] text-muted">
+        <li key={i} className="pl-1.5">
           <Inline source={item} />
         </li>
       ))}
@@ -148,14 +149,14 @@ function BlockList({ items, ordered }: { items: string[]; ordered: boolean }) {
 
 function BlockTable({ head, rows }: { head: string[]; rows: string[][] }) {
   return (
-    <div className="overflow-x-auto rounded border border-line">
-      <table className="w-full min-w-[520px] border-collapse bg-surface text-left">
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[520px] border-collapse border-t border-line text-left">
         <thead>
-          <tr className="border-b border-line bg-background">
+          <tr className="border-b border-line">
             {head.map((h, i) => (
               <th
                 key={`${h}-${i}`}
-                className="px-3.5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-faint"
+                className="py-2.5 pr-5 text-[13px] font-medium text-foreground"
               >
                 {h}
               </th>
@@ -164,12 +165,12 @@ function BlockTable({ head, rows }: { head: string[]; rows: string[][] }) {
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i} className={i > 0 ? "border-t border-line" : ""}>
+            <tr key={i} className="border-b border-line">
               {row.map((cell, j) => (
                 <td
                   key={j}
-                  className={`px-3.5 py-2.5 align-top text-[12.5px] leading-[1.7] ${
-                    j === 0 ? "font-medium text-foreground" : "text-muted"
+                  className={`py-3 pr-5 align-top text-[14px] leading-[1.65] ${
+                    j === 0 ? "font-medium text-foreground" : "text-secondary"
                   }`}
                 >
                   <Inline source={cell} />
@@ -187,7 +188,7 @@ function renderBlock(block: Block, index: number) {
   switch (block.t) {
     case "p":
       return (
-        <p key={index} className="text-[14px] leading-[1.75] text-muted">
+        <p key={index} className="text-[15px] leading-[1.75] text-secondary">
           <Inline source={block.text} />
         </p>
       );
@@ -195,7 +196,7 @@ function renderBlock(block: Block, index: number) {
       return (
         <h3
           key={index}
-          className="pt-1 text-[15px] font-medium text-foreground"
+          className="pt-1 text-[16px] font-semibold tracking-[-0.01em] text-foreground"
         >
           <Inline source={block.text} />
         </h3>
@@ -241,17 +242,20 @@ function prevNext(path: string) {
 }
 
 function PagerCard({ dir, item }: { dir: "prev" | "next"; item: DocTreeItem }) {
+  const isNext = dir === "next";
   return (
     <Link
       href={item.path}
-      className={`group flex flex-col gap-0.5 rounded border border-line bg-surface px-4 py-3 transition-colors hover:border-line-strong hover:bg-background ${
-        dir === "next" ? "text-right" : ""
+      className={`group flex flex-col gap-1 rounded-lg px-3 py-2.5 transition-colors hover:bg-elevated ${
+        isNext ? "sm:items-end sm:text-right" : ""
       }`}
     >
-      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
-        {dir === "prev" ? "← previous" : "next →"}
+      <span className="flex items-center gap-1.5 text-[12.5px] font-medium text-muted">
+        {!isNext && <ArrowLeft aria-hidden className="h-3.5 w-3.5" />}
+        {isNext ? "Next" : "Previous"}
+        {isNext && <ArrowRight aria-hidden className="h-3.5 w-3.5" />}
       </span>
-      <span className="text-[13.5px] font-medium text-foreground group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-2">
+      <span className="text-[14px] font-medium text-foreground">
         {item.label}
       </span>
     </Link>
@@ -269,50 +273,61 @@ export function DocPage({ page }: { page: DocPageData }) {
 
   return (
     <div className="mx-auto flex w-full max-w-[1180px] items-start">
-      <article className="min-w-0 flex-1 px-5 pt-10 pb-16 md:px-10 md:pt-12">
-        <header className="border-b border-line pb-7">
-          <p className="font-mono text-[11px] text-faint">{page.group}</p>
-          <h1 className="mt-2 font-lora text-[28px] leading-tight font-medium tracking-tight md:text-[34px]">
-            {page.title}
-          </h1>
-          <p className="mt-3 max-w-xl text-[15px] leading-[1.7] text-muted">
-            {page.excerpt}
-          </p>
-        </header>
+      <article className="min-w-0 flex-1 px-5 pb-20 pt-10 md:px-12 md:pt-14">
+        <div className="mx-auto max-w-[720px]">
+          <header className="border-b border-line pb-8">
+            <p className="text-[13px] font-medium text-muted">{page.group}</p>
+            <h1 className="mt-3 text-[32px] font-semibold leading-[1.15] tracking-[-0.035em] text-foreground md:text-[36px]">
+              {page.title}
+            </h1>
+            <p className="mt-4 max-w-[600px] text-[16px] leading-[1.7] text-secondary">
+              {page.excerpt}
+            </p>
+          </header>
 
-        {page.sections.map((section, sectionIndex) => {
-          const isIntro = section.label === "" && sectionIndex === 0;
-          return (
-            <section key={sectionIndex} className={isIntro ? "mt-6" : "mt-10"}>
-              {section.label && (
-                <h2
-                  id={`section-${sectionIndex}`}
-                  className="scroll-mt-24 font-lora text-[17px] font-medium tracking-tight text-foreground md:text-[18px]"
-                >
-                  {section.label}
-                </h2>
-              )}
-              <div className={`space-y-5 ${section.label ? "mt-4" : ""}`}>
-                {section.blocks.map((block, blockIndex) =>
-                  renderBlock(block, blockIndex),
+          {page.sections.map((section, sectionIndex) => {
+            const isIntro = section.label === "" && sectionIndex === 0;
+            return (
+              <section
+                key={sectionIndex}
+                className={isIntro ? "mt-8" : "mt-12"}
+              >
+                {section.label && (
+                  <h2
+                    id={`section-${sectionIndex}`}
+                    className="scroll-mt-24 text-[20px] font-semibold leading-snug tracking-[-0.025em] text-foreground"
+                  >
+                    {section.label}
+                  </h2>
                 )}
-              </div>
-            </section>
-          );
-        })}
+                <div
+                  className={`space-y-5 ${section.label ? "mt-4" : ""}`}
+                >
+                  {section.blocks.map((block, blockIndex) =>
+                    renderBlock(block, blockIndex),
+                  )}
+                </div>
+              </section>
+            );
+          })}
 
-        {(prev || next) && (
-          <footer className="mt-12 border-t border-line pt-6">
-            <div className="grid gap-3 md:grid-cols-2">
-              {prev ? <PagerCard dir="prev" item={prev} /> : <span />}
-              {next ? <PagerCard dir="next" item={next} /> : <span />}
-            </div>
-          </footer>
-        )}
+          {(prev || next) && (
+            <footer className="mt-14 border-t border-line pt-6">
+              <div className="-mx-3 grid gap-2 sm:grid-cols-2">
+                {prev ? (
+                  <PagerCard dir="prev" item={prev} />
+                ) : (
+                  <span className="hidden sm:block" />
+                )}
+                {next ? <PagerCard dir="next" item={next} /> : <span />}
+              </div>
+            </footer>
+          )}
+        </div>
       </article>
 
       {sections.length > 0 && (
-        <aside className="sticky top-20 hidden w-56 shrink-0 px-6 pt-12 xl:block">
+        <aside className="sticky top-16 hidden w-60 shrink-0 self-start px-6 pt-14 xl:block">
           <Toc sections={sections} />
         </aside>
       )}
