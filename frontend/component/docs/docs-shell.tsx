@@ -94,13 +94,7 @@ function SidebarBody({
   );
 }
 
-export function DocsShell({
-  children,
-  inverse = false,
-}: {
-  children: React.ReactNode;
-  inverse: Boolean;
-}) {
+export function DocsShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -154,11 +148,7 @@ export function DocsShell({
           </button>
 
           <Brand />
-          <span
-            className={`text-sm font-semibold tracking-[-0.035em] ${
-              inverse ? "text-white" : "text-ink"
-            }`}
-          >
+          <span className={`text-sm font-semibold tracking-[-0.035em]`}>
             docs
           </span>
 

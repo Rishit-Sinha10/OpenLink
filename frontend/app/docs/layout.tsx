@@ -12,8 +12,10 @@ export const metadata: Metadata = {
 
 export default function DocsLayout({
   children,
+  inverse=false;
 }: {
   children: React.ReactNode;
+  inverse:boolean;
 }) {
   return <DocsShell>{children}</DocsShell>;
 }
