@@ -24,7 +24,7 @@ export const DOC_CHAT_COMPLETIONS: DocPage = {
           t: "code",
           lang: "bash",
           file: "terminal",
-          code: `POST https://open-link-six.vercel.app/v1/chat`,
+          code: `POST https://open-link-six.vercel.app/v1/generate`,
         },
         {
           t: "p",

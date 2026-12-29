@@ -126,28 +126,53 @@ export interface GatewayConfig {
   };
 }
 
+let refreshInFlight: Promise<string | null> | null = null;
+
+/**
+ * Refresh the Supabase session at most once at a time. The dashboard fires
+ * several requests in parallel, and each 401 would otherwise trigger its own
+ * refresh (rotating the refresh token multiple times).
+ */
+function refreshAccessToken(
+  supabase: ReturnType<typeof createClient>,
+): Promise<string | null> {
+  if (!refreshInFlight) {
+    refreshInFlight = supabase.auth
+      .refreshSession()
+      .then(({ data }) => data.session?.access_token ?? null)
+      .catch(() => null)
+      .finally(() => {
+        refreshInFlight = null;
+      });
+  }
+  return refreshInFlight;
+}
+
 export async function fetchWithSession(
   path: string,
   init: RequestInit = {},
 ): Promise<Response> {
   const supabase = createClient();
   const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token;
+  const token = data.session?.access_token ?? (await refreshAccessToken(supabase));
   if (!token) {
     throw new Error("Please sign in again.");
   }
-  const headers: Record<string, string> = {
-    authorization: `Bearer ${token}`,
-  };
+  const headers = new Headers(init.headers);
+  headers.set("authorization", `Bearer ${token}`);
   if (init.body) {
-    headers["content-type"] = "application/json";
+    headers.set("content-type", "application/json");
   }
-  if (init.headers) {
-    for (const [name, value] of Object.entries(
-      init.headers as Record<string, string>,
-    )) {
-      headers[name] = value;
-    }
+  const response = await fetch(`${API_URL}${path}`, { ...init, headers });
+  if (response.status !== 401) {
+    return response;
   }
+
+  const refreshedToken = await refreshAccessToken(supabase);
+  if (!refreshedToken || refreshedToken === token) {
+    return response;
+  }
+
+  headers.set("authorization", `Bearer ${refreshedToken}`);
   return fetch(`${API_URL}${path}`, { ...init, headers });
 }

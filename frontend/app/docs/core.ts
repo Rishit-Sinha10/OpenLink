@@ -381,7 +381,7 @@ export const DOC_AUTHENTICATION: DocPage = {
       blocks: [
         {
           t: "p",
-          text: "Authenticate with a single API key sent as a bearer token. OpenLink accepts both `Authorization: Bearer sk_...` and the shorter `x-api-key: sk_...` header.",
+          text: "Authenticate with a single API key sent as a bearer token. OpenLink accepts both `Authorization: Bearer ol_live...` and the shorter `x-api-key: ol_live...` header.",
         },
       ],
     },

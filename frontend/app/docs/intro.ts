@@ -14,7 +14,7 @@ export const DOC_OVERVIEW: DocPage = {
       blocks: [
         {
           t: "p",
-          text: "OpenLink is a unified AI gateway. Claude, Gemini, and Sarvam speak different SDKs, different schemas, and different dialects of JSON. OpenLink sits in front of all of them and exposes **one endpoint, one key, and one response shape** that your code targets once.",
+          text: "OpenLink is a unified AI gateway.Gemini, and Sarvam speak different SDKs, different schemas, and different dialects of JSON. OpenLink sits in front of all of them and exposes **one endpoint, one key, and one response shape** that your code targets once.",
         },
         {
           t: "p",
@@ -81,13 +81,13 @@ export const DOC_QUICKSTART: DocPage = {
       blocks: [
         {
           t: "p",
-          text: "Keys are created from the dashboard under **API Keys → Create key**. Keys start with `sk_`. Store it in your environment, never in source code.",
+          text: "Keys are created from the dashboard under **API Keys → Create key**. Keys start with `ol_live...`. Store it in your environment, never in source code.",
         },
         {
           t: "code",
           lang: "bash",
           file: ".env",
-          code: `OPENLINK_API_KEY=sk_live_your_key_here`,
+          code: `OPENLINK_API_KEY=ol_live__your_key_here`,
         },
         {
           t: "callout",
@@ -114,7 +114,6 @@ export const DOC_QUICKSTART: DocPage = {
     },
     body: JSON.stringify({
       provider: "gemini",
-      model:\"\${proces.env.OPENLINK_API_MODEL_NAME}\"
       prompt: "What is the capital of India?",
     }),
   }

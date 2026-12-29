@@ -114,7 +114,6 @@ export const DOC_CHANGELOG: DocPage = {
           items: [
             "Normalized `usage` now returns cumulative totals across provider fallback.",
             "The `x-ratelimit-*` header family is now returned on every response.",
-            "SDK: `chat.stream()` stops the provider call immediately on `AbortController`.",
           ],
         },
       ],
@@ -153,7 +152,7 @@ export const DOC_CHANGELOG: DocPage = {
           items: [
             "v0.5 — webhooks with HMAC signatures.",
             "v0.6 — scoped API keys and per-provider key budgets.",
-            "v1.0 — region selection per key and a public SDK typings freeze.",
+            "v1.0 — region selection per key and a public Http Api typings freeze.",
           ],
         },
       ],

@@ -94,7 +94,13 @@ function SidebarBody({
   );
 }
 
-export function DocsShell({ children }: { children: React.ReactNode }) {
+export function DocsShell({
+  children,
+  inverse = false,
+}: {
+  children: React.ReactNode;
+  inverse: Boolean;
+}) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -148,7 +154,13 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
           </button>
 
           <Brand />
-          <span className="hidden sm:inline">docs</span>
+          <span
+            className={`text-sm font-semibold tracking-[-0.035em] ${
+              inverse ? "text-white" : "text-ink"
+            }`}
+          >
+            docs
+          </span>
 
           <div className="ml-auto flex items-center gap-2">
             <a
@@ -157,7 +169,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
               rel="noopener noreferrer"
               className="hidden h-8 items-center gap-1.5 rounded px-2.5 font-mono text-[11.5px] text-subtle transition-colors hover:text-foreground sm:flex"
             >
-              <GitBranch className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <GitHubMark />
               GitHub
             </a>
             <Link

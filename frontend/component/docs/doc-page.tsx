@@ -1,8 +1,13 @@
 import Link from "next/link";
 import { DOC_TREE } from "@/app/docs/index";
-import type { Block, DocPage as DocPageData, DocTreeItem } from "@/app/docs/types";
+import type {
+  Block,
+  DocPage as DocPageData,
+  DocTreeItem,
+} from "@/app/docs/types";
 import { CodeBlock } from "./code-block";
 import { Toc } from "./toc";
+import { SelectionFrame } from "../ui/selection-frame";
 
 type InlineNode =
   | { t: "text"; text: string }
@@ -66,15 +71,17 @@ function Inline({ source }: { source: string }) {
                 {node.label}
               </Link>
             ) : (
-              <a
-                key={i}
-                href={node.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={linkClass}
-              >
-                {node.label}
-              </a>
+              <SelectionFrame>
+                <a
+                  key={i}
+                  href={node.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={linkClass}
+                >
+                  {node.label}
+                </a>
+              </SelectionFrame>
             );
           default:
             return node.text;
@@ -85,7 +92,11 @@ function Inline({ source }: { source: string }) {
 }
 
 const CALLOUT_TONES = {
-  note: { border: "border-line-strong", title: "text-subtle", dot: "bg-foreground" },
+  note: {
+    border: "border-line-strong",
+    title: "text-subtle",
+    dot: "bg-foreground",
+  },
   tip: { border: "border-ok/50", title: "text-ok", dot: "bg-ok" },
   warn: { border: "border-warn/60", title: "text-warn", dot: "bg-warn" },
 } as const;
@@ -103,7 +114,7 @@ function Callout({
   return (
     <div className={`rounded border ${tones.border} bg-surface px-4 py-3.5`}>
       <p
-        className={`flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.12em] ${tones.title}`}
+        className={`flex items-center gap-2 font-lora text-[10px] font-medium uppercase tracking-[0.12em] ${tones.title}`}
       >
         <span className={`h-1.5 w-1.5 rounded-full ${tones.dot}`} aria-hidden />
         {title ?? tone}
@@ -182,7 +193,10 @@ function renderBlock(block: Block, index: number) {
       );
     case "h3":
       return (
-        <h3 key={index} className="pt-1 text-[15px] font-medium text-foreground">
+        <h3
+          key={index}
+          className="pt-1 text-[15px] font-medium text-foreground"
+        >
           <Inline source={block.text} />
         </h3>
       );
@@ -258,7 +272,7 @@ export function DocPage({ page }: { page: DocPageData }) {
       <article className="min-w-0 flex-1 px-5 pt-10 pb-16 md:px-10 md:pt-12">
         <header className="border-b border-line pb-7">
           <p className="font-mono text-[11px] text-faint">{page.group}</p>
-          <h1 className="mt-2 font-mono text-[28px] leading-tight font-medium tracking-tight md:text-[34px]">
+          <h1 className="mt-2 font-lora text-[28px] leading-tight font-medium tracking-tight md:text-[34px]">
             {page.title}
           </h1>
           <p className="mt-3 max-w-xl text-[15px] leading-[1.7] text-muted">
@@ -273,7 +287,7 @@ export function DocPage({ page }: { page: DocPageData }) {
               {section.label && (
                 <h2
                   id={`section-${sectionIndex}`}
-                  className="scroll-mt-24 font-mono text-[17px] font-medium tracking-tight text-foreground md:text-[18px]"
+                  className="scroll-mt-24 font-lora text-[17px] font-medium tracking-tight text-foreground md:text-[18px]"
                 >
                   {section.label}
                 </h2>

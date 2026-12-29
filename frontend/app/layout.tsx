@@ -86,6 +86,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${inter.variable} ${jetbrains.variable} ${lora.variable}`}
+      data-scroll-behavior="smooth"
     >
       <body>
         <AuthProvider>{children}</AuthProvider>
