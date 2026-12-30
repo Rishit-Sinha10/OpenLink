@@ -41,6 +41,12 @@ const SITE_URL =
 const SITE_TITLE = "OpenLink: one gateway for Gemini and Sarvam";
 const SITE_DESCRIPTION =
   "An open-source TypeScript gateway for Gemini and Sarvam. Validate requests, enforce per-key limits, and receive normalized responses from one endpoint.";
+const SHARE_IMAGE = {
+  url: "/og-image.png",
+  width: 1200,
+  height: 630,
+  alt: "OpenLink. Switch AI providers. Keep the same API.",
+};
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -79,20 +85,13 @@ export const metadata: Metadata = {
     url: "/",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "OpenLink: one gateway for Gemini and Sarvam",
-      },
-    ],
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/og-image.png"],
+    images: [SHARE_IMAGE],
   },
   robots: {
     index: true,
