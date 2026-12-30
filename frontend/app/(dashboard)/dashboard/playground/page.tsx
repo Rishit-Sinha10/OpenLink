@@ -148,8 +148,8 @@ export default function PlaygroundPage() {
         </Link>
       </PageHeader>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded border border-line bg-surface">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <section className="min-w-0 rounded border border-line bg-surface">
           <div className="border-b border-line px-4 py-3">
             <h2 className="text-[13px] font-medium">Request</h2>
             <p className="mt-0.5 font-mono text-[11px] text-subtle">
@@ -265,16 +265,16 @@ export default function PlaygroundPage() {
               <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
                 Request body
               </p>
-              <pre className="overflow-x-auto rounded border border-line bg-background p-3 font-mono text-[11.5px] leading-relaxed text-muted">
+              <pre className="w-full min-w-0 overflow-x-auto rounded border border-line bg-background p-3 font-mono text-[11.5px] leading-relaxed text-muted">
                 {requestPreview}
               </pre>
             </div>
           </div>
         </section>
 
-        <section className="rounded border border-line bg-surface">
-          <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <div>
+        <section className="min-w-0 rounded border border-line bg-surface">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+            <div className="min-w-0">
               <h2 className="text-[13px] font-medium">Response</h2>
               <p className="mt-0.5 font-mono text-[11px] text-subtle">
                 Normalized OpenLink response
@@ -284,7 +284,7 @@ export default function PlaygroundPage() {
               <button
                 type="button"
                 onClick={copyResponse}
-                className="inline-flex h-7 items-center gap-1.5 rounded border border-line px-2 text-[11.5px] transition-colors hover:border-line-strong"
+                className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded border border-line px-2 text-[11.5px] transition-colors hover:border-line-strong"
               >
                 {copied ? (
                   <Check className="h-3 w-3" strokeWidth={1.75} />
@@ -324,7 +324,7 @@ export default function PlaygroundPage() {
                 </span>
                 {meta.requestId && (
                   <span
-                    className="max-w-full truncate rounded border border-line px-2 py-1 text-subtle"
+                    className="min-w-0 max-w-full truncate rounded border border-line px-2 py-1 text-subtle"
                     title={meta.requestId}
                   >
                     {meta.requestId}
@@ -356,7 +356,7 @@ export default function PlaygroundPage() {
             )}
 
             {meta?.requestId && (
-              <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3 font-mono text-[11px] text-subtle">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3 font-mono text-[11px] text-subtle">
                 <span>Request recorded in the ledger.</span>
                 <Link
                   href="/dashboard/requests"

@@ -136,8 +136,8 @@ export default function SettingsPage() {
         </button>
       </PageHeader>
 
-      <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-        <section className="rounded border border-line bg-surface">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+        <section className="min-w-0 rounded border border-line bg-surface">
           <div className="border-b border-line px-4 py-3">
             <h2 className="text-[13px] font-medium">Profile</h2>
             <p className="mt-0.5 text-[12px] text-subtle">
@@ -149,7 +149,7 @@ export default function SettingsPage() {
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground font-mono text-[12px] font-medium text-background">
                 {userLoading ? "\u00b7" : initials(accountName)}
               </span>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="truncate text-[13px] font-medium">
                   {userLoading ? "Loading account..." : accountName}
                 </p>
@@ -197,10 +197,10 @@ export default function SettingsPage() {
               </div>
             </form>
 
-            <dl className="mt-5 grid gap-2 border-t border-line pt-4 font-mono text-[11.5px]">
+            <dl className="mt-5 grid grid-cols-1 gap-2 border-t border-line pt-4 font-mono text-[11.5px]">
               <div className="flex items-start justify-between gap-4">
-                <dt className="text-subtle">User ID</dt>
-                <dd className="max-w-[70%] truncate text-right">
+                <dt className="shrink-0 text-subtle">User ID</dt>
+                <dd className="min-w-0 max-w-[70%] truncate text-right">
                   {user?.id ?? "\u2014"}
                 </dd>
               </div>
@@ -219,8 +219,8 @@ export default function SettingsPage() {
                 </dd>
               </div>
               <div className="flex items-start justify-between gap-4">
-                <dt className="text-subtle">Metadata keys</dt>
-                <dd className="max-w-[70%] truncate text-right">
+                <dt className="shrink-0 text-subtle">Metadata keys</dt>
+                <dd className="min-w-0 max-w-[70%] truncate text-right">
                   {metadata
                     ? Object.keys(metadata).join(", ") || "\u2014"
                     : "\u2014"}
@@ -230,8 +230,8 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        <div className="space-y-4">
-          <section className="rounded border border-line bg-surface">
+        <div className="min-w-0 space-y-4">
+          <section className="min-w-0 rounded border border-line bg-surface">
             <div className="border-b border-line px-4 py-3">
               <h2 className="text-[13px] font-medium">Gateway defaults</h2>
               <p className="mt-0.5 text-[12px] text-subtle">
@@ -251,26 +251,34 @@ export default function SettingsPage() {
                   <div className="h-4 w-3/4 animate-pulse rounded bg-background" />
                 </div>
               ) : config ? (
-                <dl className="grid gap-2 font-mono text-[11.5px]">
+                <dl className="grid grid-cols-1 gap-2 font-mono text-[11.5px]">
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="text-subtle">Rate limit</dt>
-                    <dd>{config.limits.defaultRateLimitPerMinute} req/min</dd>
+                    <dt className="shrink-0 text-subtle">Rate limit</dt>
+                    <dd className="min-w-0 truncate text-right">
+                      {config.limits.defaultRateLimitPerMinute} req/min
+                    </dd>
                   </div>
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="text-subtle">Daily quota</dt>
-                    <dd>{config.limits.defaultDailyRequestQuota} req/day</dd>
+                    <dt className="shrink-0 text-subtle">Daily quota</dt>
+                    <dd className="min-w-0 truncate text-right">
+                      {config.limits.defaultDailyRequestQuota} req/day
+                    </dd>
                   </div>
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="text-subtle">Persistence</dt>
-                    <dd>{config.runtime.persistence}</dd>
+                    <dt className="shrink-0 text-subtle">Persistence</dt>
+                    <dd className="min-w-0 truncate text-right">
+                      {config.runtime.persistence}
+                    </dd>
                   </div>
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="text-subtle">Rate limit store</dt>
-                    <dd>{config.runtime.rateLimitStore}</dd>
+                    <dt className="shrink-0 text-subtle">Rate limit store</dt>
+                    <dd className="min-w-0 truncate text-right">
+                      {config.runtime.rateLimitStore}
+                    </dd>
                   </div>
                   <div className="flex items-start justify-between gap-4">
-                    <dt className="text-subtle">API base URL</dt>
-                    <dd className="max-w-[70%] truncate text-right">
+                    <dt className="shrink-0 text-subtle">API base URL</dt>
+                    <dd className="min-w-0 max-w-[70%] truncate text-right">
                       {API_URL}
                     </dd>
                   </div>
@@ -290,19 +298,19 @@ export default function SettingsPage() {
             </div>
           </section>
 
-          <section className="rounded border border-line bg-surface">
+          <section className="min-w-0 rounded border border-line bg-surface">
             <div className="border-b border-line px-4 py-3">
               <h2 className="text-[13px] font-medium">Session</h2>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-              <p className="font-mono text-[11.5px] text-subtle">
+              <p className="min-w-0 font-mono text-[11.5px] break-words text-subtle">
                 Signed in as {user?.email ?? "unknown"}
               </p>
               <button
                 type="button"
                 onClick={signOut}
                 disabled={signingOut}
-                className="inline-flex h-8 items-center gap-1.5 rounded border border-line px-2.5 text-[12px] text-danger transition-colors hover:border-danger/40 hover:bg-danger/10 disabled:opacity-50"
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded border border-line px-2.5 text-[12px] text-danger transition-colors hover:border-danger/40 hover:bg-danger/10 disabled:opacity-50"
               >
                 {signingOut ? (
                   <Loader2
