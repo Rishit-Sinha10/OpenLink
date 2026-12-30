@@ -39,8 +39,6 @@ export const DOC_CHAT_COMPLETIONS: DocPage = {
           t: "code",
           lang: "json",
           code: `{
-  "provider": "auto",
-  "model": "auto",
   "messages": [
     { "role": "system", "content": "You are terse and precise." },
     { "role": "user", "content": "Explain TCP handshake in one line." }

@@ -28,7 +28,7 @@ export const DOC_OVERVIEW: DocPage = {
         {
           t: "ol",
           items: [
-            "Your app calls `POST /v1/chat` once, with one key.",
+            "Your app calls `POST /v1/generate` once, with one key.",
             "OpenLink picks a provider based on availability, latency, cost, and the language of the message.",
             "The provider's response is normalized into the OpenLink schema before it reaches you.",
             "Every hop — model, timing, token counts, cost — lands in your dashboard as a single log line.",
@@ -143,8 +143,8 @@ console.log(data.content);`,
   "id": "chatcmpl_01J8R2aKq...",
   "object": "chat.completion",
   "created": 1758432000,
-  "model": "claude",
-  "provider": "anthropic",
+  "model": "gemini-3.6-flash",
+  "provider": "google",
   "choices": [
     {
       "index": 0,
