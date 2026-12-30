@@ -41,7 +41,7 @@ export const DOC_ADD_PROVIDER: DocPage = {
           t: "code",
           lang: "bash",
           file: "terminal",
-          code: `curl https://open-link-six.dev/v1/providers \\
+          code: `curl https://openlink-7n0a.onrender.com/api/v1/providers \\
     -H "Authorization: Bearer $OPENLINK_API_KEY"`,
         },
         {

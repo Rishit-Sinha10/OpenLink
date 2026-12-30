@@ -42,7 +42,7 @@ export const DOC_PROVIDERS: DocPage = {
           t: "code",
           lang: "bash",
           file: "terminal",
-          code: `curl https://open-link-six.vercel.app/v1/providers \\
+          code: `curl https://openlink-7n0a.onrender.com/api/v1/providers \\
     -H "Authorization: Bearer $OPENLINK_API_KEY"`,
         },
         {
@@ -392,7 +392,7 @@ export const DOC_AUTHENTICATION: DocPage = {
           t: "code",
           lang: "ts",
           code: `const response = await fetch(
-  "https://open-link-six.vercel.app/api/v1/generate",
+  "https://openlink-7n0a.onrender.com/api/v1/generate",
   {
     method: "POST",
     headers: {

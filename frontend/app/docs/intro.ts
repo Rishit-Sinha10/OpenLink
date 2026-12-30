@@ -105,7 +105,7 @@ export const DOC_QUICKSTART: DocPage = {
           lang: "ts",
           file: "chat.ts",
           code: `const response = await fetch(
-  "https://open-link-six.vercel.app/api/v1/generate",
+  "https://openlink-7n0a.onrender.com/api/v1/generate",
   {
     method: "POST",
     headers: {
@@ -219,7 +219,7 @@ export const DOC_ARCHITECTURE: DocPage = {
           t: "code",
           lang: "bash",
           file: "terminal",
-          code: `$ curl https://open-link-six.vercel.app/v1/chat \\
+          code: `$ curl https://openlink-7n0a.onrender.com/api/v1/chat \\
     -H "Authorization: Bearer $OPENLINK_API_KEY" \\
     -d '{"messages":[{"role":"user","content":"नमस्ते!"}]}'`,
         },

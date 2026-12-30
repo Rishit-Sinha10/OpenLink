@@ -24,7 +24,7 @@ export const DOC_CHAT_COMPLETIONS: DocPage = {
           t: "code",
           lang: "bash",
           file: "terminal",
-          code: `POST https://open-link-six.vercel.app/v1/generate`,
+          code: `POST https://openlink-7n0a.onrender.com/api/v1/generate`,
         },
         {
           t: "p",
@@ -142,7 +142,7 @@ export const DOC_REF_PROVIDERS: DocPage = {
           t: "code",
           lang: "bash",
           file: "terminal",
-          code: `GET https://open-link-six.vercel.app/v1/providers`,
+          code: `GET https://openlink-7n0a.onrender.com/api/v1/providers`,
         },
         {
           t: "p",
@@ -203,7 +203,7 @@ export const DOC_REF_MODELS: DocPage = {
           t: "code",
           lang: "bash",
           file: "terminal",
-          code: `GET https://open-link-six.vercel.app/v1/models`,
+          code: `GET https://openlink-7n0a.onrender.com/api/v1/models`,
         },
         {
           t: "p",
