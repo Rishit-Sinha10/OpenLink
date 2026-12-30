@@ -84,8 +84,7 @@ export default function PlaygroundPage() {
       const latencyMs = Math.round(performance.now() - startedAt);
       const requestId = response.headers.get("x-request-id");
       const body = (await response.json()) as
-        | GenerateResult
-        | { error?: { code?: string; message?: string } };
+        GenerateResult | { error?: { code?: string; message?: string } };
 
       setMeta({ status: response.status, requestId, latencyMs });
 

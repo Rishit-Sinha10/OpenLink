@@ -113,8 +113,7 @@ export default function SettingsPage() {
   }
 
   const metadata = user?.user_metadata as
-    | { full_name?: unknown; name?: unknown }
-    | undefined;
+    { full_name?: unknown; name?: unknown } | undefined;
   const provider =
     typeof user?.app_metadata?.provider === "string"
       ? user.app_metadata.provider
@@ -222,7 +221,9 @@ export default function SettingsPage() {
               <div className="flex items-start justify-between gap-4">
                 <dt className="text-subtle">Metadata keys</dt>
                 <dd className="max-w-[70%] truncate text-right">
-                  {metadata ? Object.keys(metadata).join(", ") || "\u2014" : "\u2014"}
+                  {metadata
+                    ? Object.keys(metadata).join(", ") || "\u2014"
+                    : "\u2014"}
                 </dd>
               </div>
             </dl>
@@ -253,15 +254,11 @@ export default function SettingsPage() {
                 <dl className="grid gap-2 font-mono text-[11.5px]">
                   <div className="flex items-center justify-between gap-4">
                     <dt className="text-subtle">Rate limit</dt>
-                    <dd>
-                      {config.limits.defaultRateLimitPerMinute} req/min
-                    </dd>
+                    <dd>{config.limits.defaultRateLimitPerMinute} req/min</dd>
                   </div>
                   <div className="flex items-center justify-between gap-4">
                     <dt className="text-subtle">Daily quota</dt>
-                    <dd>
-                      {config.limits.defaultDailyRequestQuota} req/day
-                    </dd>
+                    <dd>{config.limits.defaultDailyRequestQuota} req/day</dd>
                   </div>
                   <div className="flex items-center justify-between gap-4">
                     <dt className="text-subtle">Persistence</dt>

@@ -206,9 +206,7 @@ export default function ApiKeysPage() {
       }
       setKeys((current) =>
         current.map((key) =>
-          key.id === id
-            ? { ...key, revokedAt: new Date().toISOString() }
-            : key,
+          key.id === id ? { ...key, revokedAt: new Date().toISOString() } : key,
         ),
       );
       if (editingId === id) {
