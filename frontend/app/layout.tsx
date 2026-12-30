@@ -8,6 +8,7 @@ import {
 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import OgImage from "@/public/og-image.png";
 import { AuthProvider } from "@/utils/supabase/auth";
 const geist = Geist({
   variable: "--font-geist",
@@ -80,7 +81,7 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: "/opengraph-image",
+        url: "/og-image.png",
         width: 1200,
         height: 630,
         alt: "OpenLink: one gateway for Gemini and Sarvam",
@@ -91,7 +92,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/opengraph-image"],
+    images: ["/og-image.png"],
   },
   robots: {
     index: true,
