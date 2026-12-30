@@ -8,6 +8,7 @@ import { ArrowUpRight, ChevronRight, Menu, Search, X } from "lucide-react";
 import { DOC_TREE } from "@/app/docs/index";
 import { DocsPalette } from "./docs-palette";
 import { Brand } from "../landing/brand";
+import { ThemeToggle } from "../theme-toggle";
 import { GitHubMark } from "@/lib/icons";
 
 /** Forces the coloured mark into solid ink so the docs chrome stays monochrome. */
@@ -155,6 +156,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
           </span>
 
           <div className="ml-auto flex items-center gap-1">
+            <ThemeToggle className="size-8" iconClassName="size-4" />
             <a
               href="https://github.com/Rishit-Sinha10/OpenLink"
               target="_blank"
@@ -194,7 +196,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="fixed inset-0 z-40 bg-black/20 lg:hidden"
+              className="fixed inset-0 z-40 bg-black/40 lg:hidden"
               onClick={() => setDrawerOpen(false)}
               aria-label="Close navigation"
             />

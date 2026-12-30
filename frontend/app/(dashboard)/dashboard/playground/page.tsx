@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { PageHeader } from "@/component/page-header";
+import { ProviderMark } from "@/component/provider-mark";
 import { API_URL } from "@/lib/api";
 
 const PROVIDERS = [
@@ -193,19 +194,25 @@ export default function PlaygroundPage() {
               <span className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
                 Provider
               </span>
-              <select
-                value={provider}
-                onChange={(event) =>
-                  setProvider(event.target.value as Provider)
-                }
-                className="h-8 w-full rounded border border-line bg-background px-2.5 font-mono text-[12px] outline-none transition-colors focus:border-line-strong"
-              >
-                {PROVIDERS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <ProviderMark
+                  provider={provider}
+                  className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-forest"
+                />
+                <select
+                  value={provider}
+                  onChange={(event) =>
+                    setProvider(event.target.value as Provider)
+                  }
+                  className="h-8 w-full rounded border border-line bg-background pr-2.5 pl-8 font-mono text-[12px] outline-none transition-colors focus:border-line-strong"
+                >
+                  {PROVIDERS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </label>
 
             <label className="block">
@@ -301,7 +308,11 @@ export default function PlaygroundPage() {
                 </span>
                 {result && (
                   <>
-                    <span className="rounded border border-line px-2 py-1 text-muted">
+                    <span className="inline-flex items-center gap-1.5 rounded border border-line px-2 py-1 text-muted">
+                      <ProviderMark
+                        provider={result.provider}
+                        className="size-3.5 text-forest"
+                      />
                       {result.provider}
                     </span>
                     <span className="rounded border border-line px-2 py-1 text-muted">

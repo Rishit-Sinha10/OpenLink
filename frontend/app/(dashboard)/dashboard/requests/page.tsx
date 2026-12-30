@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { PageHeader } from "@/component/page-header";
+import { ProviderIcon } from "@/component/dashboard/provider-mark";
+import { providerLabel } from "@/component/usage-format";
 import {
   fetchWithSession,
   type RequestListResponse,
@@ -146,7 +148,15 @@ export default function RequestsPage() {
                   >
                     {request.requestId}
                   </td>
-                  <td className="px-3 py-2.5">{request.provider}</td>
+                  <td className="px-3 py-2.5">
+                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                      <ProviderIcon
+                        provider={request.provider}
+                        className="size-3.5 text-forest"
+                      />
+                      {providerLabel(request.provider)}
+                    </span>
+                  </td>
                   <td className="px-3 py-2.5 text-muted">
                     {request.model ?? "\u2014"}
                   </td>

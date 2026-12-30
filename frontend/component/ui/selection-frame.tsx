@@ -1,6 +1,6 @@
 export function SelectionFrame({ children }: { children: React.ReactNode }) {
   return (
-    <span className="relative inline-block border border-neutral-400 px-1 font-medium whitespace-nowrap">
+    <span className="relative inline-block border border-line-strong px-1 font-medium whitespace-nowrap">
       {children}
 
       {[
@@ -12,7 +12,7 @@ export function SelectionFrame({ children }: { children: React.ReactNode }) {
         <span
           key={position}
           aria-hidden="true"
-          className={`absolute size-2 border border-neutral-400 bg-background ${position}`}
+          className={`absolute size-2 border border-line-strong bg-background ${position}`}
         />
       ))}
     </span>

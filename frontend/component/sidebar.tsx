@@ -167,7 +167,7 @@ function SidebarContent({
           }
         >
           <span
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink font-mono text-[10px] font-medium tracking-[0.02em] text-white"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink font-mono text-[10px] font-medium tracking-[0.02em] text-background"
             aria-hidden="true"
           >
             {loading ? "\u00b7" : initials(name)}
@@ -230,7 +230,7 @@ export function Sidebar({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="fixed inset-0 z-40 bg-ink/25 backdrop-blur-[2px] lg:hidden"
+              className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] lg:hidden"
               onClick={() => onDrawerChange(false)}
               aria-label="Close navigation menu"
               tabIndex={-1}

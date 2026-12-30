@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, Copy, Cpu, RefreshCw } from "lucide-react";
+import { Check, Copy, RefreshCw } from "lucide-react";
 import { PageHeader } from "@/component/page-header";
+import { ProviderTile } from "@/component/dashboard/provider-mark";
+import { providerLabel } from "@/component/usage-format";
 import { fetchWithSession, type GatewayConfig } from "@/lib/api";
 
 export default function ModelsPage() {
@@ -119,13 +121,11 @@ export default function ModelsPage() {
             >
               <div className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded border border-line bg-background">
-                    <Cpu className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  </span>
+                  <ProviderTile provider={model.provider} className="size-8" />
                   <div>
                     <h2 className="text-[13px] font-medium">{model.label}</h2>
                     <p className="font-mono text-[10.5px] text-subtle">
-                      {provider?.name ?? model.provider}
+                      {provider?.name ?? providerLabel(model.provider)}
                     </p>
                   </div>
                 </div>

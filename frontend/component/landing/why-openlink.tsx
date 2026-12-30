@@ -11,6 +11,8 @@ import {
   Terminal,
 } from "lucide-react";
 import landscape from "@/public/background.avif";
+import { ProviderMentions } from "../provider-mentions";
+import { ProviderMark } from "../provider-mark";
 import { SectionHeading } from "./section-heading";
 
 type Feature = {
@@ -96,7 +98,10 @@ export function WhyOpenLink() {
               className="flex min-w-0 flex-col border-t border-white/10 p-(--inset)"
             >
               <p className="mt-3 max-w-2xl text-[15px] leading-[1.65] font-normal tracking-[-0.015em] text-balance text-ink-muted sm:mt-4 sm:text-[17px] mt-8 mb-4">
-                {item.body}
+                <ProviderMentions
+                  text={item.body}
+                  markClassName="text-emerald-300"
+                />
               </p>
               <FeatureVisual item={item} />
             </article>
@@ -172,8 +177,15 @@ function ProviderDemo() {
         <span className="text-white/60">Provider</span>
         <div className="relative isolate grid grid-cols-2 rounded-[0.45em] bg-white/[0.09] p-[0.2em] text-center text-[0.9em]">
           <span className="ol-switch absolute inset-y-[0.2em] left-[0.2em] -z-10 w-[calc(50%-0.2em)] rounded-[0.32em] bg-[#0e1010]" />
-          <span className="ol-first px-[0.68em] py-[0.3em]">Gemini</span>
-          <span className="ol-second px-[0.68em] py-[0.3em] text-white/55">
+          <span className="ol-first inline-flex items-center gap-[0.3em] px-[0.68em] py-[0.3em]">
+            <ProviderMark
+              provider="gemini"
+              className="size-[1.1em] text-indigo-300"
+            />
+            Gemini
+          </span>
+          <span className="ol-second inline-flex items-center gap-[0.3em] px-[0.68em] py-[0.3em] text-white/55">
+            <ProviderMark provider="sarvam" className="size-[1.1em]" />
             Sarvam
           </span>
         </div>
@@ -291,21 +303,14 @@ function KeysDemo() {
           className="mt-[0.4em] flex items-center gap-[0.8em] rounded-[0.5em] bg-white/[0.07] p-[0.85em]"
         >
           <span className="grid size-[2.2em] place-items-center rounded-[0.5em] bg-[#0e1010]">
-            <svg viewBox="0 0 32 32" className="size-[1.65em]">
-              {i === 0 ? (
-                <path
-                  fill="#84aaff"
-                  d="M16 3.5c1.15 6.35 5.15 10.35 12.5 12.5-7.35 1.15-11.35 5.15-12.5 12.5C14.85 21.15 10.85 17.15 3.5 16 10.85 13.85 14.85 9.85 16 3.5Z"
-                />
-              ) : (
-                <path
-                  stroke="#fb923c"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  d="M4 16h3m3-6v12m5-16v20m5-15v10m5-7v4m3-2h1"
-                />
-              )}
-            </svg>
+            <ProviderMark
+              provider={provider}
+              className={
+                i === 0
+                  ? "size-[1.65em] text-[#84aaff]"
+                  : "size-[1.55em] text-orange-400"
+              }
+            />
           </span>
           <span>{provider}</span>
           <span

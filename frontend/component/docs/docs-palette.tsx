@@ -55,7 +55,7 @@ export function DocsPalette({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-center bg-black/25 p-4 pt-[12vh] backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-center bg-black/40 p-4 pt-[12vh] backdrop-blur-[2px]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"

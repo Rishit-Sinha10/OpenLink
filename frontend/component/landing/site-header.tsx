@@ -5,6 +5,7 @@ import { GITHUB_URL } from "@/lib/site";
 import { Brand } from "./brand";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
+import { ThemeToggle } from "@/component/theme-toggle";
 
 const LINKS = [
   { label: "Dashboard", href: "/dashboard" },
@@ -47,7 +48,8 @@ export function SiteHeader() {
           )}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0">
+        <div className="ml-auto flex shrink-0 items-center gap-1 md:ml-0">
+          <ThemeToggle className="size-9" />
           <a
             href={GITHUB_URL}
             target="_blank"
@@ -64,14 +66,15 @@ export function SiteHeader() {
       <div className="flex min-h-10 items-center justify-between md:hidden">
         <Brand className="shrink-0" />
 
-        <div className="relative">
+        <div className="relative flex items-center gap-1">
+          <ThemeToggle className="size-10" />
           <button
             type="button"
             onClick={() => setDrawerOpen(!drawerOpen)}
             aria-label={drawerOpen ? "Close navigation" : "Open navigation"}
             aria-expanded={drawerOpen}
             aria-controls="mobile-navigation"
-            className="inline-flex size-10 items-center justify-center rounded-md transition-colors hover:bg-neutral-100"
+            className="inline-flex size-10 items-center justify-center rounded-md transition-colors hover:bg-paper-soft"
           >
             {drawerOpen ? (
               <X className="size-5" strokeWidth={1.75} />
@@ -90,14 +93,14 @@ export function SiteHeader() {
               <nav
                 id="mobile-navigation"
                 aria-label="Mobile navigation"
-                className="absolute right-0 top-full z-50 mt-2 flex h-fit w-max max-w-[calc(100vw-2rem)] flex-col items-start gap-1 rounded-xl border border-line bg-white p-2 shadow-lg"
+                className="absolute right-0 top-full z-50 mt-2 flex h-fit w-max max-w-[calc(100vw-2rem)] flex-col items-start gap-1 rounded-xl border border-line bg-surface p-2 shadow-lg"
               >
                 {LINKS.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
                     onClick={() => setDrawerOpen(false)}
-                    className="inline-flex w-fit items-center rounded-md px-3 py-2 font-mono text-[13px] text-ink transition-colors hover:bg-neutral-100"
+                    className="inline-flex w-fit items-center rounded-md px-3 py-2 font-mono text-[13px] text-ink transition-colors hover:bg-paper-soft"
                   >
                     {link.label}
                   </Link>

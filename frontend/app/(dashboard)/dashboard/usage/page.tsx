@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { PageHeader } from "@/component/page-header";
 import { SectionTitle } from "@/component/section-title";
+import { ProviderIcon } from "@/component/dashboard/provider-mark";
+import { providerLabel } from "@/component/usage-format";
 import { fetchWithSession, type UsageSummary } from "@/lib/api";
 
 const EMPTY_SUMMARY: UsageSummary = {
@@ -147,7 +149,15 @@ export default function UsagePage() {
                     key={provider.provider}
                     className="border-b border-line last:border-0"
                   >
-                    <td className="px-3 py-2.5">{provider.provider}</td>
+                    <td className="px-3 py-2.5">
+                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <ProviderIcon
+                          provider={provider.provider}
+                          className="size-3.5 text-forest"
+                        />
+                        {providerLabel(provider.provider)}
+                      </span>
+                    </td>
                     <td className="px-3 py-2.5 text-right tabular-nums">
                       {provider.requests}
                     </td>

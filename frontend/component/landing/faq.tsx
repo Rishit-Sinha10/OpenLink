@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
+import { ProviderMentions } from "../provider-mentions";
 import { SectionHeading } from "./section-heading";
 
 const ITEMS = [
@@ -90,7 +91,10 @@ export function Faq() {
               {/* Answer */}
               <div className="pr-8 pb-6 pl-9 sm:pr-10 sm:pl-10">
                 <p className="max-w-xl text-[14px] leading-7 text-pretty text-ink-muted">
-                  {item.answer}
+                  <ProviderMentions
+                    text={item.answer}
+                    markClassName="text-forest"
+                  />
                 </p>
               </div>
             </details>

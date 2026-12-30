@@ -20,6 +20,7 @@ import { GITHUB_URL, LICENSE_URL } from "@/lib/site";
 import { createClient } from "@/utils/supabase/client";
 import { safeRedirectPath } from "@/utils/supabase/safe-redirect";
 import { AuthArt, GoogleG } from "@/component/ui/auth-icons";
+import { useTheme } from "@/component/theme";
 
 const destinations: Record<string, string> = {
   "/dashboard": "your dashboard",
@@ -50,7 +51,13 @@ const primaryButton = `${button} w-full bg-[var(--primary)] text-white shadow-[i
 const navLink =
   "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md text-[13px] font-medium tracking-[-.012em] transition-colors hover:text-[var(--accent)]";
 
-function AuthHeader({ night, toggle }: { night: boolean; toggle: () => void }) {
+function AuthHeader({
+  night,
+  onToggle,
+}: {
+  night: boolean;
+  onToggle: () => void;
+}) {
   return (
     <header className="flex min-h-[62px] items-center justify-between px-3 sm:min-h-[76px] sm:px-6">
       <Brand
@@ -79,10 +86,10 @@ function AuthHeader({ night, toggle }: { night: boolean; toggle: () => void }) {
         <span aria-hidden className="h-4 w-px bg-[var(--edge)]" />
         <button
           type="button"
-          aria-label="Night mode"
+          aria-label={night ? "Switch to light theme" : "Switch to dark theme"}
           aria-pressed={night}
-          onClick={toggle}
-          title={night ? "Switch to day" : "Switch to night"}
+          onClick={onToggle}
+          title={night ? "Switch to light theme" : "Switch to dark theme"}
           className="-mx-2 grid size-11 cursor-pointer place-items-center rounded-full transition hover:bg-[var(--hover)]"
         >
           {night ? (
@@ -103,7 +110,7 @@ function Valley({ night }: { night: boolean }) {
       className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[21px] bg-[#aed2d8] sm:rounded-[26px]"
     >
       <Image
-        src="/background.png"
+        src="/background.avif"
         alt=""
         fill
         sizes="100vw"
@@ -152,7 +159,9 @@ export function LoginForm({
   const destination =
     destinations[redirectPath.split(/[?#]/)[0].replace(/\/$/, "")] ||
     "OpenLink";
-  const [night, setNight] = useState(false);
+  // Shares the site-wide theme so the choice carries across every page.
+  const { theme, toggleTheme } = useTheme();
+  const night = theme === "dark";
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState<Pending>(null);
   const [sent, setSent] = useState(false);
@@ -277,7 +286,7 @@ export function LoginForm({
         html:has([data-openlink-auth]) { scrollbar-gutter: auto; }
         html:has([data-openlink-auth="night"]) { background: #101426; color-scheme: dark; }
       `}</style>
-      <AuthHeader night={night} toggle={() => setNight(!night)} />
+      <AuthHeader night={night} onToggle={toggleTheme} />
       <main className="relative isolate flex flex-1 items-center justify-center px-3 py-9 sm:px-8 sm:py-8 [@media(600px<height<=700px)]:py-4 [@media(max-height:600px)]:py-2">
         <Valley night={night} />
         <div className="w-full max-w-[436px] rounded-[30px] border border-white/50 bg-white/25 p-[6px] shadow-[0_25px_70px_-22px_rgba(6,29,49,0.42),0_2px_6px_#03273312] backdrop-blur-md sm:p-2">

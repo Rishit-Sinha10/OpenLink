@@ -6,6 +6,7 @@ import {
   JetBrains_Mono,
   Lora,
 } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { AuthProvider } from "@/utils/supabase/auth";
 const geist = Geist({
@@ -97,14 +98,23 @@ export const metadata: Metadata = {
     follow: true,
   },
 };
+// Applies the saved (or system) theme before first paint to avoid a flash.
+// Keep the storage key in sync with component/theme.ts.
+const themeScript = `(function(){try{var t=localStorage.getItem("openlink.theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch(e){}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       className={`${geist.variable} ${geistMono.variable} ${inter.variable} ${jetbrains.variable} ${lora.variable}`}
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
+        <Analytics />
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

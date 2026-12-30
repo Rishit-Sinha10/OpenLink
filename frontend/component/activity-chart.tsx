@@ -14,12 +14,13 @@ import { cn } from "@/app/docs/utils";
 const METRIC_ORDER: MetricKey[] = ["requests", "latency", "errors", "tokens"];
 const TICK_COUNT = 5;
 
-function niceMax(value: number) {
-  if (value <= 0) return 1;
+function niceStep(value: number, integerOnly: boolean) {
+  if (value <= 0) return integerOnly ? 1 : 0.5;
   const magnitude = 10 ** Math.floor(Math.log10(value));
   const factor = value / magnitude;
-  const step = factor <= 1 ? 1 : factor <= 2 ? 2 : factor <= 5 ? 5 : 10;
-  return step * magnitude;
+  const normalized = factor <= 1 ? 1 : factor <= 2 ? 2 : factor <= 5 ? 5 : 10;
+  const step = normalized * magnitude;
+  return integerOnly ? Math.max(1, Math.round(step)) : step;
 }
 
 function linePath(points: { x: number; y: number }[]) {
@@ -76,17 +77,24 @@ export function ActivityChart({
     [points, period],
   );
   const count = values.length;
-  const maxValue = useMemo(
-    () => niceMax(values.reduce((max, value) => Math.max(max, value), 0)),
+  const peak = useMemo(
+    () => values.reduce((max, value) => Math.max(max, value), 0),
     [values],
   );
+  const scale = useMemo(() => {
+    if (peak <= 0) return { step: 1, intervals: 2, max: 2 };
+    const integerOnly = metric === "requests" || metric === "errors";
+    const step = niceStep(peak / 5, integerOnly);
+    const intervals = Math.max(1, Math.ceil(peak / step));
+    return { step, intervals, max: step * intervals };
+  }, [peak, metric]);
   const chartPoints = useMemo(
     () =>
       values.map((value, index) => ({
         x: (index / Math.max(count - 1, 1)) * 100,
-        y: 5 + (1 - value / maxValue) * 85,
+        y: 5 + (1 - value / scale.max) * 85,
       })),
-    [values, maxValue, count],
+    [values, scale.max, count],
   );
   const path = useMemo(() => linePath(chartPoints), [chartPoints]);
   const areaPath = useMemo(
@@ -96,18 +104,18 @@ export function ActivityChart({
   const tickValues = useMemo(
     () =>
       Array.from(
-        { length: TICK_COUNT },
-        (_, index) => maxValue * (1 - index / (TICK_COUNT - 1)),
+        { length: scale.intervals + 1 },
+        (_, index) => scale.max - index * scale.step,
       ),
-    [maxValue],
+    [scale],
   );
   const tickPositions = useMemo(
     () =>
       Array.from(
-        { length: TICK_COUNT },
-        (_, index) => 5 + (index / (TICK_COUNT - 1)) * 85,
+        { length: scale.intervals + 1 },
+        (_, index) => 5 + (index / scale.intervals) * 85,
       ),
-    [],
+    [scale.intervals],
   );
   const xTickIndices = useMemo(() => {
     if (count <= TICK_COUNT) return Array.from({ length: count }, (_, i) => i);
@@ -164,7 +172,6 @@ export function ActivityChart({
     count === 0
       ? 0
       : Math.round(values.reduce((sum, value) => sum + value, 0) / count);
-  const peak = values.reduce((max, value) => Math.max(max, value), 0);
   const activeBucket = activeIndex === null ? null : (points[activeIndex] ?? null);
 
   return (
@@ -233,13 +240,13 @@ export function ActivityChart({
 
         <div className="relative h-56 sm:h-64" aria-busy={loading}>
           <div
-            className="pointer-events-none absolute inset-y-0 left-0 w-10"
+            className="pointer-events-none absolute inset-y-0 left-0 w-16"
             aria-hidden="true"
           >
             {tickValues.map((value, index) => (
               <span
                 key={index}
-                className="absolute right-2 -translate-y-1/2 font-mono text-[10px] text-ink-subtle tabular-nums"
+                className="absolute right-2 -translate-y-1/2 font-mono text-[10px] whitespace-nowrap text-ink-subtle tabular-nums"
                 style={{ top: `${tickPositions[index]}%` }}
               >
                 {config.fmt(value)}
@@ -249,7 +256,7 @@ export function ActivityChart({
 
           <div
             ref={plotRef}
-            className="absolute inset-y-0 right-0 left-11 rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+            className="absolute inset-y-0 right-0 left-16 rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
             onPointerMove={onPointerMove}
             onPointerDown={onPointerMove}
             onPointerLeave={() => setHover(null)}
@@ -380,8 +387,10 @@ export function ActivityChart({
                   {config.label}: {config.fmt(values[activeIndex] ?? 0)}
                 </p>
                 <p className="mt-1.5 font-mono text-[10.5px] leading-[1.7] text-ink-muted">
-                  {formatCount(activeBucket.requests)} requests ·{" "}
-                  {formatCount(activeBucket.errors)} errors
+                  {formatCount(activeBucket.requests)}{" "}
+                  {activeBucket.requests === 1 ? "request" : "requests"} ·{" "}
+                  {formatCount(activeBucket.errors)}{" "}
+                  {activeBucket.errors === 1 ? "error" : "errors"}
                   <br />
                   {formatCount(activeBucket.averageLatencyMs)} ms avg latency ·{" "}
                   {formatCount(activeBucket.totalTokens)} tokens
@@ -391,7 +400,7 @@ export function ActivityChart({
           </div>
         </div>
 
-        <div className="mt-2 pl-11">
+        <div className="mt-2 pl-16">
           <div className="relative h-4 font-mono text-[10px] text-ink-subtle">
             {xTickIndices.map((index, tickIndex) => (
               <span

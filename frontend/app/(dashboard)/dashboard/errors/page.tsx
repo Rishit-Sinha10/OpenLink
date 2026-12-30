@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { PageHeader } from "@/component/page-header";
+import { ProviderIcon } from "@/component/dashboard/provider-mark";
 import {
   formatDateTime,
   providerLabel,
@@ -167,7 +168,13 @@ export default function ErrorsPage() {
                     {request.requestId}
                   </td>
                   <td className="px-3 py-2.5">
-                    {providerLabel(request.provider)}
+                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                      <ProviderIcon
+                        provider={request.provider}
+                        className="size-3.5 text-forest"
+                      />
+                      {providerLabel(request.provider)}
+                    </span>
                   </td>
                   <td className="px-3 py-2.5 text-muted">
                     {request.model ?? "\u2014"}

@@ -103,7 +103,7 @@ export function RequestsTable({
                     <span className="inline-flex items-center gap-2 text-ink">
                       <ProviderIcon
                         provider={row.provider}
-                        className="size-3.5 text-[#28594d]"
+                        className="size-3.5 text-forest"
                       />
                       {providerLabel(row.provider)}
                     </span>

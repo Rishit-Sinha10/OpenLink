@@ -12,6 +12,7 @@ import {
   Search,
 } from "lucide-react";
 import { CommandPalette } from "./command-palette";
+import { ThemeToggle } from "./theme-toggle";
 import { pageTitle } from "./nav";
 import { GithubMark } from "./ui/github-icon";
 import { GITHUB_URL } from "@/lib/site";
@@ -126,6 +127,11 @@ export function Topbar({
             <span className="hidden sm:inline">Docs</span>
             <span className="sr-only sm:hidden">Documentation</span>
           </Link>
+
+          <ThemeToggle
+            className="size-8 rounded-lg"
+            iconClassName="size-4"
+          />
 
           <a
             href={GITHUB_URL}

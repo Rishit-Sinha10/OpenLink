@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Dark theme is driven by <html data-theme="dark">, not the OS media query. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
   --background: #ffffff;
   --surface: #ffffff;
@@ -21,6 +24,28 @@
   --selection: #0a0a0a;
   --selection-text: #fafafa;
   color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --background: #0b0d0c;
+  --surface: #101312;
+  --elevated: #1a1e1c;
+  --foreground: #f2f4f3;
+  --secondary: #a6aeaa;
+  --muted: #7f8884;
+  --border: #232826;
+  --border-strong: #343b38;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --forest: #7cc4ad;
+  --forest-soft: #13241f;
+  --code-bg: #080a09;
+  --code-border: #262b29;
+  --code-text: #f5f5f5;
+  --selection: #f2f4f3;
+  --selection-text: #0b0d0c;
+  color-scheme: dark;
 }
 @theme inline {
   --font-sans:
@@ -232,6 +257,27 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+/* Dark docs theme: same monochrome language inverted for night reading. */
+html[data-theme="dark"] .docs-theme {
+  --background: #0a0a0a;
+  --surface: #0a0a0a;
+  --elevated: #1a1a1a;
+  --foreground: #ededed;
+  --secondary: #a1a1a1;
+  --muted: #8f8f8f;
+  --border: #232323;
+  --border-strong: #3d3d3d;
+  --success: #a1a1a1;
+  --warning: #a1a1a1;
+  --danger: #a1a1a1;
+  --code-bg: #111111;
+  --code-border: #262626;
+  --code-text: #ededed;
+  --selection: #ededed;
+  --selection-text: #0a0a0a;
+  color-scheme: dark;
 }
 
 .docs-theme .font-mono,

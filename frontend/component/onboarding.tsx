@@ -2,12 +2,32 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, KeyRound, Send, Terminal } from "lucide-react";
 import { SelectionFrame } from "./ui/selection-frame";
 import { buttonClass } from "./dashboard/ui";
+import { ProviderMark } from "./provider-mark";
 
 const NEXT_STEPS = [
   {
     title: "Send your first request",
-    description:
-      "Follow the quickstart to call Gemini or Sarvam through the unified endpoint.",
+    description: (
+      <>
+        Follow the quickstart to call{" "}
+        <span className="inline-flex items-center gap-1 align-baseline font-medium text-ink">
+          <ProviderMark
+            provider="gemini"
+            className="inline-block size-3.5 align-[-2px] text-forest"
+          />
+          Gemini
+        </span>{" "}
+        or{" "}
+        <span className="inline-flex items-center gap-1 align-baseline font-medium text-ink">
+          <ProviderMark
+            provider="sarvam"
+            className="inline-block size-3.5 align-[-2px] text-forest"
+          />
+          Sarvam
+        </span>{" "}
+        through the unified endpoint.
+      </>
+    ),
     href: "/docs/quickstart",
     icon: Send,
   },

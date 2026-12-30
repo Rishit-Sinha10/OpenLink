@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Copy, X } from "lucide-react";
 import type { RequestRecord } from "@/lib/api";
+import { ProviderIcon } from "./dashboard/provider-mark";
 import {
   formatDateTime,
   providerLabel,
@@ -33,7 +34,7 @@ function CopyJsonButton({ value }: { value: string }) {
         setCopied(true);
         window.setTimeout(() => setCopied(false), 1600);
       }}
-      className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-ink px-3 text-[12.5px] font-medium text-white transition-colors hover:bg-neutral-800"
+      className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-ink px-3 text-[12.5px] font-medium text-background transition-colors hover:bg-ink/85"
     >
       {copied ? (
         <>
@@ -78,7 +79,7 @@ export function RequestDrawer({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-40 bg-ink/25"
+            className="fixed inset-0 z-40 bg-black/40"
             onClick={onClose}
             aria-hidden
           />
@@ -135,7 +136,18 @@ export function RequestDrawer({
                     </span>
                   }
                 />
-                <Field label="Provider" value={providerLabel(row.provider)} />
+                <Field
+                  label="Provider"
+                  value={
+                    <span className="inline-flex items-center gap-1.5">
+                      <ProviderIcon
+                        provider={row.provider}
+                        className="size-3.5 text-forest"
+                      />
+                      {providerLabel(row.provider)}
+                    </span>
+                  }
+                />
                 <Field label="Model" value={row.model ?? "—"} />
                 <Field label="Latency" value={`${row.latencyMs} ms`} />
                 <Field
@@ -153,7 +165,7 @@ export function RequestDrawer({
               </dl>
 
               <div className="mt-5">
-                <div className="overflow-hidden rounded-lg bg-ink text-neutral-300">
+                <div className="overflow-hidden rounded-lg bg-code text-neutral-300">
                   <div className="flex items-center gap-2 border-b border-white/10 px-3 py-2">
                     <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-neutral-200">
                       LEDGER

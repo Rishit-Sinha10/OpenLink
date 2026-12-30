@@ -9,6 +9,7 @@ import type {
 import { CodeBlock } from "./code-block";
 import { Toc } from "./toc";
 import { SelectionFrame } from "../ui/selection-frame";
+import { ProviderMentions } from "../provider-mentions";
 
 type InlineNode =
   | { t: "text"; text: string }
@@ -54,7 +55,7 @@ function Inline({ source }: { source: string }) {
           case "strong":
             return (
               <strong key={i} className="font-semibold text-foreground">
-                {node.text}
+                <ProviderMentions text={node.text} />
               </strong>
             );
           case "code":
@@ -84,7 +85,7 @@ function Inline({ source }: { source: string }) {
               </SelectionFrame>
             );
           default:
-            return node.text;
+            return <ProviderMentions key={i} text={node.text} />;
         }
       })}
     </>
@@ -281,7 +282,7 @@ export function DocPage({ page }: { page: DocPageData }) {
               {page.title}
             </h1>
             <p className="mt-4 max-w-[600px] text-[16px] leading-[1.7] text-secondary">
-              {page.excerpt}
+              <ProviderMentions text={page.excerpt} />
             </p>
           </header>
 

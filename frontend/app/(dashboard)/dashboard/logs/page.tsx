@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { PageHeader } from "@/component/page-header";
+import { ProviderIcon } from "@/component/dashboard/provider-mark";
 import {
   formatDateTime,
   providerLabel,
@@ -122,7 +123,11 @@ export default function LogsPage() {
                   {event}
                 </span>
                 <span className="min-w-0 text-muted">
-                  <span className="text-foreground">
+                  <span className="inline-flex items-center gap-1.5 align-bottom text-foreground">
+                    <ProviderIcon
+                      provider={request.provider}
+                      className="size-3.5 text-forest"
+                    />
                     {providerLabel(request.provider)}
                   </span>
                   <span className="text-faint"> / </span>

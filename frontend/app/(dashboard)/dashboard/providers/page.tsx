@@ -12,6 +12,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { PageHeader } from "@/component/page-header";
+import { ProviderTile } from "@/component/dashboard/provider-mark";
 import {
   fetchWithSession,
   type GatewayConfig,
@@ -128,9 +129,7 @@ export default function ProvidersPage() {
             <span className="sr-only">Time range</span>
             <select
               value={range}
-              onChange={(event) =>
-                setRange(event.target.value as UsageRange)
-              }
+              onChange={(event) => setRange(event.target.value as UsageRange)}
               className="h-8 rounded border border-line bg-surface px-2.5 font-mono text-[12px] outline-none transition-colors hover:border-line-strong"
             >
               {RANGES.map((option) => (
@@ -226,9 +225,7 @@ export default function ProvidersPage() {
               >
                 <div className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded border border-line bg-background font-mono text-[10px] font-semibold uppercase">
-                      {provider.id.slice(0, 2)}
-                    </span>
+                    <ProviderTile provider={provider.id} className="size-8" />
                     <div>
                       <h3 className="text-[13px] font-medium">
                         {provider.name}
@@ -344,43 +341,6 @@ export default function ProvidersPage() {
           })}
         </div>
       </section>
-
-      {config && (
-        <section className="mt-8 rounded border border-line bg-surface">
-          <div className="border-b border-line px-4 py-3">
-            <h2 className="text-[13px] font-medium">Gateway runtime</h2>
-            <p className="mt-0.5 text-[12px] text-subtle">
-              Read-only configuration reported by the backend.
-            </p>
-          </div>
-          <dl className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { label: "Endpoint", value: config.runtime.endpoint },
-              {
-                label: "Persistence",
-                value: config.runtime.persistence,
-              },
-              {
-                label: "Rate limit store",
-                value: config.runtime.rateLimitStore,
-              },
-              {
-                label: "Default limits",
-                value: `${config.limits.defaultRateLimitPerMinute}/min \u00b7 ${config.limits.defaultDailyRequestQuota}/day`,
-              },
-            ].map((item) => (
-              <div key={item.label} className="bg-surface px-4 py-3">
-                <dt className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint">
-                  {item.label}
-                </dt>
-                <dd className="mt-1 truncate font-mono text-[12px]">
-                  {item.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
     </>
   );
 }

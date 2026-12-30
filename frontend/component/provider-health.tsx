@@ -95,7 +95,7 @@ export function ProviderHealth({
                       aria-valuenow={Math.round(share)}
                     >
                       <div
-                        className="h-full rounded-full bg-[#28594d] transition-[width] duration-300"
+                        className="h-full rounded-full bg-forest transition-[width] duration-300"
                         style={{
                           width: `${Math.min(
                             100,

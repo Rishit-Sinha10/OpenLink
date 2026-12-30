@@ -2,6 +2,7 @@ import Image, { type ImageProps } from "next/image";
 import { Braces, Check, Gauge, KeyRound, Terminal } from "lucide-react";
 
 import background from "@/public/background.avif";
+import { ProviderMark } from "../provider-mark";
 import { SectionHeading } from "./section-heading";
 
 type Step = {
@@ -133,18 +134,6 @@ const CHECKS = [
   { icon: Braces, label: "Request body" },
 ];
 
-function GeminiMark() {
-  return (
-    <svg
-      viewBox="0 0 32 32"
-      className="size-[1.5em] text-indigo-400"
-      fill="currentColor"
-    >
-      <path d="M16 3.5c1.15 6.35 5.15 10.35 12.5 12.5-7.35 1.15-11.35 5.15-12.5 12.5C14.85 21.15 10.85 17.15 3.5 16 10.85 13.85 14.85 9.85 16 3.5Z" />
-    </svg>
-  );
-}
-
 function ExamplePanel({ id }: { id: Step["id"] }) {
   const badge =
     "rounded-full bg-emerald-400/10 px-[0.8em] py-[0.25em] text-[0.8em] text-emerald-400";
@@ -173,22 +162,18 @@ function ExamplePanel({ id }: { id: Step["id"] }) {
       <>
         <p className="mb-[0.5em]">Provider registry</p>
         <div className={row}>
-          <GeminiMark /> Gemini
+          <ProviderMark
+            provider="gemini"
+            className="size-[1.5em] text-indigo-400"
+          />{" "}
+          Gemini
           <span className={`ml-auto ${badge}`}>Selected</span>
         </div>
         <div className={row}>
-          <svg
-            viewBox="0 0 32 32"
-            fill="none"
+          <ProviderMark
+            provider="sarvam"
             className="size-[1.5em] text-orange-400"
-          >
-            <path
-              d="M4 16h3m3-6v12m5-16v20m5-15v10m5-7v4m3-2h1"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeWidth="2.5"
-            />
-          </svg>
+          />{" "}
           Sarvam
         </div>
       </>
@@ -199,7 +184,11 @@ function ExamplePanel({ id }: { id: Step["id"] }) {
     return (
       <div className="flex flex-col gap-[1em]">
         <p className="flex items-center gap-[0.5em]">
-          <GeminiMark /> Gemini
+          <ProviderMark
+            provider="gemini"
+            className="size-[1.5em] text-indigo-400"
+          />{" "}
+          Gemini
         </p>
         <p className="self-end rounded-[1em] rounded-br-sm bg-zinc-800 px-[1em] py-[0.6em] text-[0.93em]">
           Capital of India?
