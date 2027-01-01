@@ -15,6 +15,9 @@ import { ProviderIcon } from "../dashboard/provider-mark";
 import { GitHubMark, LinkedInMark } from "@/lib/icons";
 import { GITHUB_ISSUES_URL, GITHUB_URL, LICENSE_URL } from "@/lib/site";
 import { Brand } from "./brand";
+import { UsefulShelfBadge } from "../Badges/Usefulshelf";
+import { ProdutHuntBadge } from "../Badges/ProductHunt";
+import { LaunchYourGem } from "../Badges/LaunchYourGem";
 
 const site = (
   process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://open-link-six.vercel.app"
@@ -213,6 +216,11 @@ export function FooterIdentity({
       <p className="mt-3 max-w-[31ch] text-pretty text-[16px] leading-[1.65] text-ink-muted">
         {t.summary}
       </p>
+      <div className="flex flex-wrap items-center gap-4 mt-3 mb-6">
+        <UsefulShelfBadge />
+        <ProdutHuntBadge />
+        <LaunchYourGem />
+      </div>
       <AskAI language={language} />
     </div>
   );
