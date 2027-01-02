@@ -49,7 +49,13 @@ export class SarvamProvider implements AIProvider {
           },
           body: JSON.stringify({
             model: this.model,
-            messages: [{ role: "user", content: request.prompt }],
+            messages: [
+              {
+                role: "user",
+                content: request.prompt,
+              },
+            ],
+            reasoning_effort: null,
           }),
         },
       );

@@ -52,9 +52,10 @@ const copy = {
     docs: "Documentation",
     issues: "Report an issue",
     status: "System status",
-    license: "MIT License",
-    privacy: "Privacy",
-    terms: "Terms",
+    license: "License",
+    legal: "Legal",
+    privacy: "Privacy-Policy",
+    terms: "Terms-Conditions",
     language: "Language",
     languageName: "English",
     prompt:
@@ -62,6 +63,7 @@ const copy = {
       site +
       "/docs, explain how to send my first request and switch between Gemini and Sarvam. Show a short JavaScript example using fetch and a placeholder API key.",
     open: "Open",
+    mit: "MIT License",
     copy: "Copy question",
     copied: "Copied",
     close: "Close",
@@ -273,23 +275,23 @@ export function SiteFooter() {
               </a>
             )}
           </div>
+
+          <div className="flex flex-col items-start">
+            <h2 className={heading}>{t.license}</h2>
+            <Link href="/docs/quickstart" className={link}>
+              {t.privacy}
+            </Link>
+            <Link href="/docs" className={link}>
+              {t.terms}
+            </Link>
+          </div>
         </nav>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 border-t border-line py-3 text-[13px]">
         <div className="flex flex-wrap items-center gap-x-5">
           <a href={LICENSE_URL} className={link}>
-            {t.license}
+            {t.mit}
           </a>
-          {privacy && (
-            <a href={privacy} className={link}>
-              {t.privacy}
-            </a>
-          )}
-          {terms && (
-            <a href={terms} className={link}>
-              {t.terms}
-            </a>
-          )}
         </div>
         <a href={statusUrl || GITHUB_ISSUES_URL} className={link}>
           {statusUrl && <Activity aria-hidden size={16} />}
